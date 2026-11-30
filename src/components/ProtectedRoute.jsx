@@ -19,7 +19,7 @@ export default function ProtectedRoute({ children }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground">
         <Loader2 className="w-8 h-8 animate-spin text-primary mb-3" />
-        <p className="text-xs font-medium text-foreground/60">Verifying doctor authentication...</p>
+        <p className="text-xs font-medium text-secondary">Verifying doctor authentication...</p>
       </div>
     );
   }

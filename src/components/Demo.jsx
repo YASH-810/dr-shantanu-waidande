@@ -1,75 +1,77 @@
-import React from 'react';
+import React from 'react'
+import { CheckCircle, ArrowRight } from 'lucide-react'
 
 const AboutDoctor = () => {
   return (
-    <section className="py-16 sm:py-24 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Main Flex Container - Stacks vertically on mobile, side-by-side on desktop */}
-        <div className="flex flex-col lg:flex-row items-center gap-12 bg-white p-8 sm:p-12 rounded-xl shadow-lg border border-gray-200">
+    <section className="py-20 md:py-24 bg-background">
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="flex flex-col lg:flex-row items-center gap-12 bg-surface p-8 sm:p-12 rounded-xl border border-border">
 
-          {/* LEFT COLUMN: Photo Container (35% width on desktop) */}
+          {/* LEFT COLUMN: Photo */}
           <div className="w-full lg:w-1/3 flex justify-center">
-            {/* Placeholder Image - Replace src and alt text */}
-            <div className="relative w-64 h-64 sm:w-72 sm:h-72 overflow-hidden rounded-full shadow-xl transform hover:scale-105 transition duration-300 border-4 border-blue-500/50">
-              {/* IMPORTANT: Replace 'placeholder-doctor.jpg' with the actual image source */}
-              <img 
-                src="https://via.placeholder.com/300x300?text=Dr.+Photo" 
-                alt="Profile picture of Dr. [Your Name]" 
+            <div className="relative w-56 h-56 sm:w-64 sm:h-64 overflow-hidden rounded-full border border-border">
+              <img
+                src="https://via.placeholder.com/300x300?text=Dr.+Photo"
+                alt="Profile picture of Dr. Shantanu Waidande (PT)"
                 className="object-cover w-full h-full"
               />
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Content Area (65% width on desktop) */}
+          {/* RIGHT COLUMN: Content */}
           <div className="w-full lg:w-2/3">
-            
-            {/* Professional Title */}
-            <h1 className="text-sm font-semibold text-blue-600 uppercase tracking-widest mb-2">
-              Meet Dr. [Your Name]
-            </h1>
-            <h2 className="text-4xl sm:text-5xl font-extrabold text-gray-900 leading-tight mb-8">
-              Committed to Holistic Patient Care
+
+            <div className="inline-flex items-center gap-3 text-muted text-xs tracking-[0.01em] mb-3">
+              <span className="w-6 h-px bg-primary" />
+              Meet the therapist
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-serif font-normal text-foreground tracking-[-0.02em] m-0 leading-tight">
+              Committed to holistic patient care
             </h2>
+            <p className="text-primary font-medium text-base mt-2 mb-6 m-0">
+              B.P.Th, Msc Sport Medicine (UK)
+            </p>
 
-            {/* Bio Paragraphs */}
-            <div className="space-y-6 text-lg text-gray-700">
-              <p>
-                Dr. [Your Name] is a board-certified specialist with over 15 years of experience dedicated to improving patient outcomes through compassionate and evidence-based medicine. Their practice focuses on preventative care, ensuring patients receive not just treatment, but comprehensive health education.
+            {/* Bio */}
+            <div className="space-y-4 text-secondary text-base leading-relaxed">
+              <p className="m-0">
+                Dr. Shantanu Waidande (PT) is a board-certified specialist dedicated to improving patient outcomes through compassionate and evidence-based physiotherapy rehabilitation and sports medicine. The practice focuses on preventative care, ensuring patients receive not just treatment, but comprehensive health education.
               </p>
-              <p className="border-l-4 border-blue-500 pl-4 italic pt-2">
-                "My goal is to build a partnership with every patient, empowering them with knowledge so they feel confident in managing their long-term health."
+              <p className="border-l-2 border-primary pl-4 italic text-secondary m-0">
+                &ldquo;My goal is to build a partnership with every patient, empowering them with knowledge so they feel confident in managing their long-term health.&rdquo;
               </p>
-              <p>
-                With advanced training in [Specialty Area] and a passion for medical innovation, Dr. [Name] believes that true healing starts with understanding the root cause of illness. They approach every case with empathy, precision, and the latest scientific research.
+              <p className="m-0">
+                With advanced training in Sports Medicine &amp; Musculoskeletal Rehabilitation and a passion for clinical innovation, Dr. Shantanu Waidande (PT) believes that true healing starts with understanding the root cause of injury and pain.
               </p>
             </div>
 
-            {/* Expertise/Focus Areas */}
-            <div className="mt-10">
-                <h3 className="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">
-                    Areas of Expertise:
-                </h3>
-                <ul role="list" className="space-y-3 text-base text-blue-700">
-                    <li className="flex items-start">
-                        <svg className="mt-1 flex-shrink-0 h-6 w-6 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                        Comprehensive Preventative Care
-                    </li>
-                    <li className="flex items-start">
-                        <svg className="mt-1 flex-shrink-0 h-6 w-6 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                        [Specialty 1] Diagnosis and Treatment
-                    </li>
-                    <li className="flex items-start">
-                        <svg className="mt-1 flex-shrink-0 h-6 w-6 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                        Patient Education & Counseling
-                    </li>
-                </ul>
+            {/* Expertise */}
+            <div className="mt-8">
+              <h3 className="text-foreground font-medium text-sm mb-4 m-0">
+                Areas of expertise
+              </h3>
+              <ul role="list" className="space-y-2.5 text-sm text-foreground list-none m-0 p-0">
+                {[
+                  'Comprehensive preventative care',
+                  'Sports medicine & musculoskeletal rehabilitation',
+                  'Patient education & counseling',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" strokeWidth={1.5} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Call to Action Button */}
-            <div className="mt-12">
-              <a href="#contact" className="inline-flex items-center px-8 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150">
-                Book a Consultation 
-                <svg className="ml-2 -mr-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7-7-7M12 5v14"/></svg>
+            {/* CTA */}
+            <div className="mt-8">
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 h-11 px-6 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-medium no-underline transition-colors duration-150"
+              >
+                Book a consultation
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
               </a>
             </div>
 
@@ -77,7 +79,7 @@ const AboutDoctor = () => {
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default AboutDoctor;
+export default AboutDoctor

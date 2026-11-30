@@ -2,13 +2,13 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 
 export const metadata = {
-  title: "PhysioClinic - Doctor Dashboard & Billing",
-  description: "Secure PWA Doctor Portal for Patient History, Sessions, Income & Receipts",
+  title: "Dr. Shantanu Waidande (PT) | B.P.Th, Msc Sport Medicine (UK) - PhysioClinic",
+  description: "Physiotherapy & Sports Rehabilitation portal by Dr. Shantanu Waidande (PT), B.P.Th, Msc Sport Medicine (UK). Secure Doctor Dashboard, Patient History & Billing.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "PhysioClinic",
+    title: "Dr. Shantanu Waidande (PT)",
   },
 };
 

@@ -48,7 +48,7 @@ export default function LoginPage() {
   };
 
   const handleDemoAccess = () => {
-    loginAsDemoDoctor("Dr. Shantanu Waidande", "shantanu@physioclinic.com");
+    loginAsDemoDoctor("Dr. Shantanu Waidande (PT)", "shantanu@physioclinic.com");
     router.push('/dashboard');
   };
 
@@ -56,23 +56,23 @@ export default function LoginPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-center items-center px-4 py-8">
 
       {/* Main Container */}
-      <div className="w-full max-w-md bg-surface border border-border rounded-lg p-6 sm:p-8 shadow-sm">
+      <div className="w-full max-w-md bg-surface border border-border rounded-xl p-6 sm:p-8">
         
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-lg bg-primary text-white mb-4">
-            <Stethoscope className="w-7 h-7" />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-primary text-white mb-4">
+            <Stethoscope className="w-7 h-7" strokeWidth={1.5} />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground font-serif">
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-foreground font-serif m-0">
             PhysioClinic Portal
           </h1>
-          <p className="text-foreground/50 text-xs sm:text-sm mt-1.5">
-            Doctor Portal — Secure Login
+          <p className="text-muted text-sm mt-1.5 m-0">
+            Doctor portal — secure login
           </p>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-xs text-center">
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs text-center">
             {error}
           </div>
         )}
@@ -81,7 +81,7 @@ export default function LoginPage() {
         <button
           onClick={handleGoogleSignIn}
           disabled={loading}
-          className="w-full py-3.5 px-4 bg-white hover:bg-muted/50 text-foreground font-medium rounded-md flex items-center justify-center gap-3 transition border border-border active:scale-[0.98] text-sm"
+          className="w-full h-11 px-4 bg-surface hover:bg-raised text-foreground font-medium rounded-lg flex items-center justify-center gap-3 transition-colors duration-150 border border-border text-sm"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path
@@ -107,7 +107,7 @@ export default function LoginPage() {
         {/* Divider */}
         <div className="relative my-6 flex items-center justify-center">
           <div className="border-t border-border w-full" />
-          <span className="bg-surface px-3 text-xs text-foreground/40 uppercase tracking-wider font-mono absolute">
+          <span className="bg-surface px-3 text-xs text-muted absolute">
             or email
           </span>
         </div>
@@ -116,44 +116,44 @@ export default function LoginPage() {
         <form onSubmit={handleEmailAuth} className="space-y-4">
           {isRegister && (
             <div>
-              <label className="block text-xs font-medium text-foreground/60 mb-1">Full Name</label>
+              <label className="block text-xs font-medium text-secondary mb-1">Full name</label>
               <div className="relative">
-                <User className="w-4 h-4 text-foreground/30 absolute left-3.5 top-3.5" />
+                <User className="w-4 h-4 text-muted absolute left-3.5 top-3" strokeWidth={1.5} />
                 <input
                   type="text"
-                  placeholder="Dr. Shantanu Waidande"
+                  placeholder="Dr. Shantanu Waidande (PT)"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-md text-sm text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary"
+                  className="w-full h-10 pl-10 pr-4 bg-background border border-border rounded-lg text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-primary transition-colors duration-150"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-foreground/60 mb-1">Doctor Email</label>
+            <label className="block text-xs font-medium text-secondary mb-1">Doctor email</label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-foreground/30 absolute left-3.5 top-3.5" />
+              <Mail className="w-4 h-4 text-muted absolute left-3.5 top-3" strokeWidth={1.5} />
               <input
                 type="email"
                 placeholder="doctor@physioclinic.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-md text-sm text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary"
+                className="w-full h-10 pl-10 pr-4 bg-background border border-border rounded-lg text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-primary transition-colors duration-150"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-foreground/60 mb-1">Password</label>
+            <label className="block text-xs font-medium text-secondary mb-1">Password</label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-foreground/30 absolute left-3.5 top-3.5" />
+              <Lock className="w-4 h-4 text-muted absolute left-3.5 top-3" strokeWidth={1.5} />
               <input
                 type="password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-md text-sm text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary"
+                className="w-full h-10 pl-10 pr-4 bg-background border border-border rounded-lg text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-primary transition-colors duration-150"
               />
             </div>
           </div>
@@ -161,10 +161,10 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-primary hover:opacity-90 text-white font-medium rounded-md transition flex items-center justify-center gap-2 text-sm mt-2 active:scale-[0.98]"
+            className="w-full h-11 bg-primary hover:bg-primary-hover text-white font-medium rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 text-sm mt-2"
           >
-            {loading ? 'Authenticating...' : isRegister ? 'Create Account' : 'Sign In'}
-            <ArrowRight className="w-4 h-4" />
+            {loading ? 'Authenticating...' : isRegister ? 'Create account' : 'Sign in'}
+            <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </form>
 
@@ -172,9 +172,9 @@ export default function LoginPage() {
         <div className="mt-4 text-center">
           <button
             onClick={() => setIsRegister(!isRegister)}
-            className="text-xs text-foreground/40 hover:text-primary transition"
+            className="text-xs text-muted hover:text-primary transition-colors duration-150"
           >
-            {isRegister ? 'Already registered? Sign In' : 'First time doctor? Register here'}
+            {isRegister ? 'Already registered? Sign in' : 'First time doctor? Register here'}
           </button>
         </div>
 
@@ -182,16 +182,16 @@ export default function LoginPage() {
         <div className="mt-6 pt-5 border-t border-border text-center">
           <button
             onClick={handleDemoAccess}
-            className="w-full py-3 px-4 bg-primary/8 hover:bg-primary/15 border border-primary/15 rounded-md text-xs font-medium text-foreground/70 flex items-center justify-center gap-2 transition"
+            className="w-full h-10 px-4 bg-raised hover:bg-border border border-border rounded-lg text-xs font-medium text-secondary flex items-center justify-center gap-2 transition-colors duration-150"
           >
-            <ShieldCheck className="w-4 h-4 text-primary" />
-            Quick Demo Login (Dr. Shantanu Waidande)
+            <ShieldCheck className="w-4 h-4 text-primary" strokeWidth={1.5} />
+            Quick demo login (Dr. Shantanu Waidande)
           </button>
         </div>
 
       </div>
 
-      <p className="text-foreground/30 text-xs mt-6 text-center">
+      <p className="text-muted text-xs mt-6 text-center m-0">
         PhysioClinic PWA &copy; {new Date().getFullYear()} — Doctor Portal
       </p>
     </div>

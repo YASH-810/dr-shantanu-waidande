@@ -704,9 +704,9 @@
                     </select>
                 </div>
                 <div class="card">
-                    <div class="form-group"><label>Name</label><input id="r-doc-name" class="form-control" maxlength="100" oninput="receiptUpdate()" placeholder="Dr. Name"></div>
-                    <div class="form-group"><label>Qualification</label><input id="r-doc-qual" class="form-control" maxlength="100" oninput="receiptUpdate()" placeholder="BPT (Physiotherapy)"></div>
-                    <div class="form-group"><label>Registration No.</label><input id="r-doc-reg" class="form-control" maxlength="50" oninput="receiptUpdate()" placeholder="Reg No: 12345"></div>
+                    <div class="form-group"><label>Name</label><input id="r-doc-name" class="form-control" maxlength="100" oninput="receiptUpdate()" placeholder="Dr. Shantanu Waidande (PT)"></div>
+                    <div class="form-group"><label>Qualification</label><input id="r-doc-qual" class="form-control" maxlength="100" oninput="receiptUpdate()" placeholder="B.P.Th, Msc Sport Medicine (UK)"></div>
+                    <div class="form-group"><label>Registration No.</label><input id="r-doc-reg" class="form-control" maxlength="50" oninput="receiptUpdate()" placeholder="PT-2024/8912"></div>
                 </div>
 
                 <div class="section-header"><h2>Patient</h2><button class="btn btn-sm btn-primary" onclick="openPatientModal()">+ Add</button></div>
@@ -748,7 +748,7 @@
         <section class="receipt-preview-panel">
             <div id="receipt-paper" class="receipt-paper">
                 <div class="receipt-header-r">
-                    <div class="receipt-doc-left"><div id="ro-doc-name" class="receipt-doc-name">Dr. Name</div><div id="ro-doc-qual" class="receipt-doc-qual">Qualification</div><div id="ro-doc-reg" class="receipt-doc-reg">Registration No.</div></div>
+                    <div class="receipt-doc-left"><div id="ro-doc-name" class="receipt-doc-name">Dr. Shantanu Waidande (PT)</div><div id="ro-doc-qual" class="receipt-doc-qual">B.P.Th, Msc Sport Medicine (UK)</div><div id="ro-doc-reg" class="receipt-doc-reg">PT-2024/8912</div></div>
                     <div class="receipt-title-r">RECEIPT</div>
                 </div>
                 <div class="receipt-divider-r"></div>
@@ -765,7 +765,7 @@
                 </div>
                 <div class="receipt-footer-r">
                     <div class="receipt-footer-left"><div><div>Mode: <span id="ro-mode">Cash</span></div><div class="receipt-amount-box">Rs. <span id="ro-amount">0</span>/-</div></div><div class="receipt-sum">Sum of Rupees <span id="ro-words">Zero Only</span> received with thanks from <span id="ro-footer-name">Patient Name</span></div></div>
-                    <div class="receipt-sign"><div class="receipt-sign-line"></div><div id="ro-footer-doc" class="receipt-footer-doc">For Dr. Name</div></div>
+                    <div class="receipt-sign"><div class="receipt-sign-line"></div><div id="ro-footer-doc" class="receipt-footer-doc">For Dr. Shantanu Waidande (PT)</div></div>
                 </div>
             </div>
         </section>
@@ -2664,7 +2664,7 @@ function receiptNumberToWords(number) {
 }
 function receiptUpdate() {
     const val=id=>document.getElementById(id)?.value||'';
-    document.getElementById('ro-doc-name').textContent=val('r-doc-name')||'Dr. Name'; document.getElementById('ro-doc-qual').textContent=val('r-doc-qual')||'Qualification'; document.getElementById('ro-doc-reg').textContent=val('r-doc-reg')||'Registration No.'; document.getElementById('ro-footer-doc').textContent='For '+(val('r-doc-name')||'Dr. Name');
+    document.getElementById('ro-doc-name').textContent=val('r-doc-name')||'Dr. Shantanu Waidande (PT)'; document.getElementById('ro-doc-qual').textContent=val('r-doc-qual')||'B.P.Th, Msc Sport Medicine (UK)'; document.getElementById('ro-doc-reg').textContent=val('r-doc-reg')||'Registration No.'; document.getElementById('ro-footer-doc').textContent='For '+(val('r-doc-name')||'Dr. Shantanu Waidande (PT)');
     const name=val('r-pat-name'); document.getElementById('ro-pat-name').textContent=name||'-'; document.getElementById('ro-footer-name').textContent=name||'Patient Name'; document.getElementById('ro-age-sex').textContent=(val('r-age')||'-')+'/ '+(val('r-sex')||'Male'); document.getElementById('ro-mobile').textContent=val('r-mobile')||'-'; document.getElementById('ro-address').textContent=val('r-address')||'-'; document.getElementById('ro-bill-no').textContent=val('r-bill-no')||'-'; document.getElementById('ro-date').textContent=val('r-date')?new Date(val('r-date')).toLocaleDateString('en-GB'):'-'; document.getElementById('ro-mode').textContent=val('r-mode')||'Cash'; const amount=parseFloat(val('r-amount'))||0; document.getElementById('ro-amount').textContent=amount; document.getElementById('ro-words').textContent=receiptNumberToWords(amount); document.getElementById('ro-custom').textContent=val('r-custom');
 }
 function receiptUpdateServices() {

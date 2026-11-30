@@ -3,12 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import { getLocalDB, saveLocalDB } from '@/lib/db';
 import Link from 'next/link';
-import { 
-  Receipt, 
-  Search, 
-  Plus, 
-  Printer, 
-  Trash2, 
+import {
+  Search,
+  Plus,
+  Printer,
+  Trash2,
   CheckCircle2,
   Calendar,
   User,
@@ -21,7 +20,7 @@ export default function ReceiptsDirectoryPage() {
   const [receipts, setReceipts] = useState([]);
   const [search, setSearch] = useState('');
   const [toast, setToast] = useState(null);
-  
+
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -51,9 +50,9 @@ export default function ReceiptsDirectoryPage() {
 
   const filteredReceipts = receipts.filter(r => {
     const q = search.toLowerCase();
-    return !q || 
-      r.billNo?.toLowerCase().includes(q) || 
-      r.patientName?.toLowerCase().includes(q) || 
+    return !q ||
+      r.billNo?.toLowerCase().includes(q) ||
+      r.patientName?.toLowerCase().includes(q) ||
       r.therapistName?.toLowerCase().includes(q);
   });
 
@@ -61,11 +60,11 @@ export default function ReceiptsDirectoryPage() {
   const paginatedReceipts = filteredReceipts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
-    <div className="space-y-5">
-      
+    <div className="space-y-6">
+
       {toast && (
-        <div className="fixed top-4 right-4 z-50 px-4 py-3 bg-foreground text-primary-light border border-foreground/80 rounded-lg shadow-md text-xs font-medium flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4" />
+        <div className="fixed top-4 right-4 z-50 px-4 py-3 bg-foreground text-surface border border-border rounded-lg text-xs font-medium flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.5} />
           {toast}
         </div>
       )}
@@ -73,81 +72,82 @@ export default function ReceiptsDirectoryPage() {
       {/* Header & Main Action */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-semibold text-foreground tracking-tight flex items-center gap-2 font-serif">
-            <Receipt className="w-5 h-5 text-primary" /> Clinic Receipts History
+          <h1 className="text-2xl sm:text-3xl font-serif font-normal text-foreground tracking-[-0.02em] m-0">
+            Clinic receipts
           </h1>
-          <p className="text-xs text-foreground/50">View, manage and reprint generated patient receipts</p>
+          <p className="text-sm text-secondary mt-1 m-0">View, manage, and reprint generated patient receipts</p>
         </div>
 
         <Link
           href="/dashboard/receipts/create"
-          className="px-4 py-2 bg-primary hover:opacity-90 text-white text-xs font-medium rounded-md flex items-center gap-1.5 transition active:scale-[0.98]"
+          className="h-9 px-4 bg-primary hover:bg-primary-hover text-white text-sm font-medium rounded-lg inline-flex items-center gap-2 no-underline transition-colors duration-150"
         >
-          <Plus className="w-4 h-4" /> Create Receipt
+          <Plus className="w-4 h-4" strokeWidth={1.5} /> Create receipt
         </Link>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-surface p-4 rounded-lg border border-border space-y-2">
+      <div className="bg-surface p-4 rounded-xl border border-border space-y-3">
         <div className="relative">
-          <Search className="w-4 h-4 text-foreground/30 absolute left-3 top-3" />
+          <Search className="w-4 h-4 text-muted absolute left-3 top-2.5" strokeWidth={1.5} />
           <input
             type="text"
-            placeholder="Search bill no, patient name or doctor..."
+            placeholder="Search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-background border border-border rounded-md text-xs text-foreground focus:outline-none focus:border-primary font-medium"
+            className="w-full h-9 pl-9 pr-3 bg-background border border-border rounded-lg text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-primary transition-colors duration-150"
           />
         </div>
-        <div className="text-[11px] text-foreground/35 font-medium pt-1">
-          Showing <span className="font-semibold text-foreground">{filteredReceipts.length}</span> of <span className="font-semibold text-foreground">{receipts.length}</span> saved receipts
+        <div className="text-xs text-muted tabular-nums">
+          Showing <span className="font-medium text-foreground">{filteredReceipts.length}</span> of <span className="font-medium text-foreground">{receipts.length}</span> saved receipts
         </div>
       </div>
 
       {/* Receipts Table (Desktop) & Cards (Mobile) */}
-      <div className="bg-surface rounded-lg border border-border overflow-hidden">
+      <div className="bg-surface rounded-xl border border-border overflow-hidden">
         {filteredReceipts.length === 0 ? (
-          <div className="p-12 text-center text-foreground/30 text-xs">
-            No saved receipts found. Click "Create Receipt" to generate a new A5 receipt.
+          <div className="p-12 text-center text-muted text-sm">
+            No saved receipts found. Select Create receipt to generate a new A5 receipt.
           </div>
         ) : (
           <>
             {/* Desktop Table View */}
             <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="w-full text-left text-sm border-collapse">
                 <thead>
-                  <tr className="bg-background border-b border-border text-foreground/40 font-medium uppercase tracking-wider">
-                    <th className="py-3 px-4">Bill No</th>
+                  <tr className="bg-background border-b border-border text-muted text-xs font-medium">
+                    <th className="py-3 px-4">Bill no</th>
                     <th className="py-3 px-4">Date</th>
-                    <th className="py-3 px-4">Patient Name</th>
+                    <th className="py-3 px-4">Patient</th>
                     <th className="py-3 px-4">Physiotherapist</th>
-                    <th className="py-3 px-4">Amount</th>
+                    <th className="py-3 px-4 text-right">Amount</th>
                     <th className="py-3 px-4">Mode</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border font-medium">
+                <tbody className="divide-y divide-border">
                   {paginatedReceipts.map((r) => (
-                    <tr key={r.id} className="hover:bg-background/50 transition">
-                      <td className="py-3 px-4 font-mono font-medium text-primary">{r.billNo}</td>
-                      <td className="py-3 px-4 font-mono text-foreground/70">{r.date}</td>
+                    <tr key={r.id} className="hover:bg-background/60 transition-colors duration-150">
+                      <td className="py-3 px-4 font-mono text-xs font-medium text-primary tabular-nums">{r.billNo}</td>
+                      <td className="py-3 px-4 font-mono text-xs text-secondary tabular-nums">{r.date}</td>
                       <td className="py-3 px-4 font-medium text-foreground">{r.patientName}</td>
-                      <td className="py-3 px-4 text-foreground/60">{r.therapistName}</td>
-                      <td className="py-3 px-4 font-semibold text-primary">₹{r.amount}</td>
-                      <td className="py-3 px-4 text-foreground/60">{r.paymentMode}</td>
-                      <td className="py-3 px-4 text-right space-x-1">
+                      <td className="py-3 px-4 text-secondary">{r.therapistName}</td>
+                      <td className="py-3 px-4 text-right font-medium text-foreground tabular-nums">₹{r.amount}</td>
+                      <td className="py-3 px-4 text-secondary">{r.paymentMode}</td>
+                      <td className="py-3 px-4 text-right space-x-2">
                         <Link
                           href="/dashboard/receipts/create"
-                          className="px-2 py-1 bg-foreground/5 hover:bg-foreground/10 text-foreground/70 rounded text-[11px] font-medium inline-flex items-center gap-1"
+                          className="px-2.5 py-1.5 bg-raised hover:bg-border text-foreground border border-border rounded-lg text-xs font-medium inline-flex items-center gap-1.5 no-underline transition-colors duration-150"
                         >
-                          <Printer className="w-3 h-3" /> Print
+                          <Printer className="w-3.5 h-3.5" strokeWidth={1.5} /> Print
                         </Link>
                         <button
                           onClick={() => handleDeleteReceipt(r.id)}
-                          className="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded text-[11px] font-medium"
-                          title="Delete Receipt"
+                          className="p-1.5 bg-raised hover:bg-red-50 text-muted hover:text-red-700 border border-border rounded-lg transition-colors duration-150"
+                          title="Delete receipt"
+                          aria-label="Delete receipt"
                         >
-                          <Trash2 className="w-3.5 h-3.5 inline" />
+                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                         </button>
                       </td>
                     </tr>
@@ -156,72 +156,67 @@ export default function ReceiptsDirectoryPage() {
               </table>
             </div>
 
-            {/* Mobile Cards View */}
-            <div className="md:hidden divide-y divide-border bg-background p-2 space-y-2">
+            {/* Mobile Card List View */}
+            <div className="md:hidden divide-y divide-border">
               {paginatedReceipts.map((r) => (
-                <div key={r.id} className="bg-surface rounded-lg border border-border p-4 space-y-3">
-                  
-                  {/* Top Subtitle Row */}
-                  <div className="flex items-center justify-between text-[11px] text-foreground/35 font-medium pb-1 border-b border-border">
-                    <span className="flex items-center gap-1 font-mono">
-                      <Calendar className="w-3 h-3 text-foreground/30" />
+                <div key={r.id} className="p-4 space-y-3">
+                  <div className="flex items-center justify-between text-xs text-muted pb-2 border-b border-border">
+                    <span className="flex items-center gap-1.5 font-mono tabular-nums">
+                      <Calendar className="w-3.5 h-3.5 text-muted" strokeWidth={1.5} />
                       {r.date}
                     </span>
-                    <span className="flex items-center gap-1 truncate max-w-[150px]">
-                      <User className="w-3 h-3 text-foreground/30 shrink-0" />
-                      {r.therapistName || 'Dr. Shantanu'}
+                    <span className="flex items-center gap-1.5 truncate max-w-[180px] text-secondary">
+                      <User className="w-3.5 h-3.5 text-muted shrink-0" strokeWidth={1.5} />
+                      {r.therapistName || 'Dr. Shantanu Waidande (PT)'}
                     </span>
                   </div>
 
-                  {/* Main Title Row */}
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <span className="text-[11px] font-mono font-medium text-primary bg-primary/8 px-2 py-0.5 rounded-sm inline-block mb-0.5">
+                      <span className="text-xs font-mono font-medium text-primary block mb-0.5 tabular-nums">
                         {r.billNo}
                       </span>
-                      <h4 className="text-sm font-semibold text-foreground leading-snug">
+                      <h4 className="text-sm font-medium text-foreground m-0">
                         {r.patientName}
                       </h4>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="px-2.5 py-1 rounded-md text-xs font-semibold text-primary bg-primary/10 border border-primary/15 block">
+                      <span className="px-2.5 py-1 rounded-lg text-sm font-medium text-foreground bg-raised border border-border tabular-nums block">
                         ₹{r.amount}
                       </span>
                     </div>
                   </div>
 
-                  {/* Key-Value Details */}
-                  <div className="bg-background rounded-md p-3 border border-border text-xs space-y-1.5 font-medium">
+                  <div className="bg-background rounded-lg p-3 border border-border text-xs space-y-1.5">
                     <div className="flex justify-between items-center">
-                      <span className="text-foreground/35">Payment Mode</span>
-                      <span className="text-foreground font-medium flex items-center gap-1">
-                        <CreditCard className="w-3 h-3 text-foreground/35" />
+                      <span className="text-muted">Payment mode</span>
+                      <span className="text-foreground font-medium flex items-center gap-1.5">
+                        <CreditCard className="w-3.5 h-3.5 text-muted" strokeWidth={1.5} />
                         {r.paymentMode || 'Online'}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-foreground/35">Physiotherapist</span>
-                      <span className="text-foreground/70">{r.therapistName || 'Dr. Shantanu Waidande'}</span>
+                      <span className="text-muted">Physiotherapist</span>
+                      <span className="text-secondary">{r.therapistName || 'Dr. Shantanu Waidande (PT)'}</span>
                     </div>
                   </div>
 
-                  {/* Action Footer */}
                   <div className="flex gap-2 pt-1">
                     <Link
                       href="/dashboard/receipts/create"
-                      className="flex-1 py-2 bg-foreground/5 hover:bg-foreground/10 text-foreground/70 text-xs font-medium rounded-md text-center transition flex items-center justify-center gap-1"
+                      className="flex-1 h-9 bg-raised hover:bg-border text-foreground border border-border text-xs font-medium rounded-lg text-center no-underline transition-colors duration-150 flex items-center justify-center gap-1.5"
                     >
-                      <Printer className="w-3.5 h-3.5" /> Print A5 Receipt
+                      <Printer className="w-3.5 h-3.5" strokeWidth={1.5} /> Print A5 receipt
                     </Link>
                     <button
                       onClick={() => handleDeleteReceipt(r.id)}
-                      className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-medium rounded-md transition"
+                      className="w-9 h-9 bg-raised hover:bg-red-50 text-muted hover:text-red-700 border border-border rounded-lg inline-flex items-center justify-center transition-colors duration-150"
+                      aria-label="Delete receipt"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   </div>
-
                 </div>
               ))}
             </div>
@@ -229,7 +224,7 @@ export default function ReceiptsDirectoryPage() {
             {/* Pagination Controls Bar */}
             {filteredReceipts.length > 0 && (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-border text-xs bg-background">
-                <div className="flex items-center gap-2 text-foreground/40 font-medium">
+                <div className="flex items-center gap-2 text-secondary">
                   <span>Rows:</span>
                   <select
                     value={pageSize}
@@ -237,15 +232,15 @@ export default function ReceiptsDirectoryPage() {
                       setPageSize(Number(e.target.value));
                       setCurrentPage(1);
                     }}
-                    className="px-2 py-1 bg-surface border border-border rounded-md text-foreground font-medium focus:outline-none"
+                    className="h-8 px-2 bg-surface border border-border rounded-lg text-foreground font-medium focus:outline-none tabular-nums"
                   >
                     <option value={5}>5</option>
                     <option value={10}>10</option>
                     <option value={20}>20</option>
                     <option value={50}>50</option>
                   </select>
-                  <span className="text-[11px]">
-                    Showing <strong className="text-foreground">{Math.min((currentPage - 1) * pageSize + 1, filteredReceipts.length)}</strong>–<strong className="text-foreground">{Math.min(currentPage * pageSize, filteredReceipts.length)}</strong> of <strong className="text-foreground">{filteredReceipts.length}</strong> receipts
+                  <span className="text-muted tabular-nums">
+                    Showing <span className="font-medium text-foreground">{Math.min((currentPage - 1) * pageSize + 1, filteredReceipts.length)}</span>–<span className="font-medium text-foreground">{Math.min(currentPage * pageSize, filteredReceipts.length)}</span> of <span className="font-medium text-foreground">{filteredReceipts.length}</span>
                   </span>
                 </div>
 
@@ -253,21 +248,21 @@ export default function ReceiptsDirectoryPage() {
                   <button
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                    className="px-2.5 py-1.5 bg-surface border border-border rounded-md text-foreground/70 font-medium disabled:opacity-40 hover:bg-foreground/5 transition flex items-center gap-1 text-[11px]"
+                    className="h-8 px-2.5 bg-surface border border-border rounded-lg text-secondary font-medium disabled:opacity-40 hover:bg-raised transition-colors duration-150 inline-flex items-center gap-1 text-xs"
                   >
-                    <ChevronLeft className="w-3.5 h-3.5" /> Prev
+                    <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Prev
                   </button>
 
-                  <span className="px-3 py-1.5 font-medium text-foreground bg-surface border border-border rounded-md text-[11px]">
+                  <span className="h-8 px-3 font-medium text-foreground bg-surface border border-border rounded-lg text-xs inline-flex items-center tabular-nums">
                     Page {currentPage} of {totalPages}
                   </span>
 
                   <button
                     disabled={currentPage >= totalPages}
                     onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                    className="px-2.5 py-1.5 bg-surface border border-border rounded-md text-foreground/70 font-medium disabled:opacity-40 hover:bg-foreground/5 transition flex items-center gap-1 text-[11px]"
+                    className="h-8 px-2.5 bg-surface border border-border rounded-lg text-secondary font-medium disabled:opacity-40 hover:bg-raised transition-colors duration-150 inline-flex items-center gap-1 text-xs"
                   >
-                    Next <ChevronRight className="w-3.5 h-3.5" />
+                    Next <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
                 </div>
               </div>

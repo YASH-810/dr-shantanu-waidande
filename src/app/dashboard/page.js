@@ -139,7 +139,7 @@ export default function OverviewDashboard() {
       triggerToast('No unbilled sessions to copy', 'error');
       return;
     }
-    let text = `PhysioClinic Statement for ${selectedPatient.name}\nCase No: ${selectedPatient.caseNo}\nUnbilled Sessions (${patientUnbilledSessions.length}):\n`;
+    let text = `PhysioClinic Statement for ${selectedPatient.name}\nDoctor: Dr. Shantanu Waidande (PT) (+91 89563 29706)\nCase No: ${selectedPatient.caseNo}\nUnbilled Sessions (${patientUnbilledSessions.length}):\n`;
     patientUnbilledSessions.forEach((s, idx) => {
       text += `${idx + 1}. Date: ${s.date} | Treatment: ${s.treatment}\n`;
     });
@@ -153,34 +153,34 @@ export default function OverviewDashboard() {
       
       {/* Toast */}
       {toast && (
-        <div className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-md border text-xs font-medium flex items-center gap-2 ${
-          toast.type === 'error' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-foreground text-primary-light border-foreground/80'
+        <div className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg border text-xs font-medium flex items-center gap-2 ${
+          toast.type === 'error' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-foreground text-surface border-border'
         }`}>
-          <CheckCircle2 className="w-4 h-4" />
+          <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.5} />
           {toast.message}
         </div>
       )}
 
       {/* Stat Cards — text-only, no icon squares */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-surface p-4 rounded-lg border border-border">
-          <p className="text-[11px] font-medium uppercase text-foreground/40 tracking-wide">Patients</p>
-          <p className="text-2xl font-serif text-foreground mt-1">{totalPatients}</p>
+        <div className="bg-surface p-4 rounded-xl border border-border">
+          <p className="text-xs font-medium text-muted">Patients</p>
+          <p className="text-2xl font-serif text-foreground mt-1 tabular-nums">{totalPatients}</p>
         </div>
 
-        <div className="bg-surface p-4 rounded-lg border border-border">
-          <p className="text-[11px] font-medium uppercase text-foreground/40 tracking-wide">Sessions</p>
-          <p className="text-2xl font-serif text-foreground mt-1">{totalSessions}</p>
+        <div className="bg-surface p-4 rounded-xl border border-border">
+          <p className="text-xs font-medium text-muted">Sessions</p>
+          <p className="text-2xl font-serif text-foreground mt-1 tabular-nums">{totalSessions}</p>
         </div>
 
-        <div className="bg-surface p-4 rounded-lg border border-border">
-          <p className="text-[11px] font-medium uppercase text-foreground/40 tracking-wide">Revenue</p>
-          <p className="text-2xl font-serif text-primary mt-1">₹{totalRevenue.toLocaleString('en-IN')}</p>
+        <div className="bg-surface p-4 rounded-xl border border-border">
+          <p className="text-xs font-medium text-muted">Revenue</p>
+          <p className="text-2xl font-serif text-primary mt-1 tabular-nums">₹{totalRevenue.toLocaleString('en-IN')}</p>
         </div>
 
-        <div className="bg-surface p-4 rounded-lg border border-border">
-          <p className="text-[11px] font-medium uppercase text-foreground/40 tracking-wide">Unbilled</p>
-          <p className="text-2xl font-serif text-accent mt-1">{unbilledSessionsCount}</p>
+        <div className="bg-surface p-4 rounded-xl border border-border">
+          <p className="text-xs font-medium text-muted">Unbilled</p>
+          <p className="text-2xl font-serif text-amber-700 mt-1 tabular-nums">{unbilledSessionsCount}</p>
         </div>
       </div>
 
@@ -188,12 +188,12 @@ export default function OverviewDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         
         {/* Left: Patient List (scrollable, no dropdown) */}
-        <div className="bg-surface p-4 rounded-lg border border-border space-y-3">
+        <div className="bg-surface p-4 rounded-xl border border-border space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-primary" /> Focus Patient
+            <h2 className="text-sm font-medium text-foreground flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-primary" strokeWidth={1.5} /> Focus patient
             </h2>
-            <span className="text-[11px] text-foreground/40">{db.patients.length} total</span>
+            <span className="text-xs text-muted tabular-nums">{db.patients.length} total</span>
           </div>
 
           <div className="space-y-1 max-h-[380px] overflow-y-auto">
@@ -203,17 +203,17 @@ export default function OverviewDashboard() {
                 <button
                   key={p.id}
                   onClick={() => setSelectedPatientId(p.id)}
-                  className={`w-full text-left p-3 rounded-md transition border flex items-center justify-between ${
+                  className={`w-full text-left p-3 rounded-lg transition-colors duration-150 border flex items-center justify-between ${
                     isSelected
                       ? 'bg-primary/8 border-primary/20 text-foreground font-medium'
-                      : 'bg-transparent hover:bg-foreground/3 border-transparent text-foreground/70'
+                      : 'bg-transparent hover:bg-raised/60 border-transparent text-secondary'
                   }`}
                 >
-                  <div>
-                    <div className="text-xs font-semibold">{p.name}</div>
-                    <div className="text-[10px] text-foreground/40">{p.caseNo} · {p.condition}</div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium text-foreground truncate">{p.name}</div>
+                    <div className="text-xs text-muted truncate tabular-nums">{p.caseNo} · {p.condition}</div>
                   </div>
-                  <ChevronRight className={`w-3.5 h-3.5 ${isSelected ? 'text-primary' : 'text-foreground/20'}`} />
+                  <ChevronRight className={`w-4 h-4 shrink-0 ${isSelected ? 'text-primary' : 'text-muted'}`} strokeWidth={1.5} />
                 </button>
               );
             })}
@@ -225,85 +225,85 @@ export default function OverviewDashboard() {
           {selectedPatient ? (
             <>
               {/* Patient Info */}
-              <div className="bg-surface p-5 rounded-lg border border-border space-y-4">
+              <div className="bg-surface p-5 rounded-xl border border-border space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-semibold text-foreground font-serif">{selectedPatient.name}</h3>
-                      <span className={`text-[10px] font-medium px-2 py-0.5 rounded ${
-                        selectedPatient.status === 'Active' ? 'bg-primary/10 text-primary' : 'bg-foreground/5 text-foreground/50'
+                      <h3 className="text-lg font-normal text-foreground font-serif">{selectedPatient.name}</h3>
+                      <span className={`text-xs font-medium px-2 py-0.5 rounded-md ${
+                        selectedPatient.status === 'Active' ? 'bg-primary/10 text-primary' : 'bg-raised text-secondary'
                       }`}>
                         {selectedPatient.status}
                       </span>
                     </div>
-                    <p className="text-xs text-foreground/50">Case No: <span className="font-mono font-medium">{selectedPatient.caseNo}</span></p>
+                    <p className="text-xs text-muted mt-0.5">Case no: <span className="font-mono font-medium text-secondary tabular-nums">{selectedPatient.caseNo}</span></p>
                   </div>
 
                   <button
                     onClick={handleCopyUnbilledText}
-                    className="px-3 py-1.5 bg-foreground/5 hover:bg-foreground/10 text-foreground/70 text-xs font-medium rounded-md flex items-center gap-1.5 transition"
+                    className="h-8 px-3 bg-raised hover:bg-border text-foreground border border-border text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors duration-150"
                     title="Copy list of unbilled sessions to send to patient"
                   >
-                    <Copy className="w-3.5 h-3.5 text-primary" />
-                    Copy Unbilled
+                    <Copy className="w-3.5 h-3.5 text-primary" strokeWidth={1.5} />
+                    Copy unbilled
                   </button>
                 </div>
 
                 {/* Profile Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="bg-background p-2.5 rounded-md border border-border">
-                    <span className="text-foreground/35 block text-[10px]">Age / Gender</span>
-                    <span className="font-medium text-foreground">{selectedPatient.age} Yrs / {selectedPatient.gender === 'F' ? 'Female' : 'Male'}</span>
+                  <div className="bg-background p-2.5 rounded-lg border border-border">
+                    <span className="text-muted block text-xs">Age / Gender</span>
+                    <span className="font-medium text-foreground tabular-nums">{selectedPatient.age} yrs / {selectedPatient.gender === 'F' ? 'Female' : 'Male'}</span>
                   </div>
-                  <div className="bg-background p-2.5 rounded-md border border-border">
-                    <span className="text-foreground/35 block text-[10px]">Referred By</span>
+                  <div className="bg-background p-2.5 rounded-lg border border-border">
+                    <span className="text-muted block text-xs">Referred by</span>
                     <span className="font-medium text-foreground">{selectedPatient.referredBy || 'Direct'}</span>
                   </div>
-                  <div className="bg-background p-2.5 rounded-md border border-border">
-                    <span className="text-foreground/35 block text-[10px]">Start Date</span>
-                    <span className="font-medium text-foreground">{selectedPatient.startDate || '-'}</span>
+                  <div className="bg-background p-2.5 rounded-lg border border-border">
+                    <span className="text-muted block text-xs">Start date</span>
+                    <span className="font-medium text-foreground font-mono tabular-nums">{selectedPatient.startDate || '-'}</span>
                   </div>
-                  <div className="bg-background p-2.5 rounded-md border border-border">
-                    <span className="text-foreground/35 block text-[10px]">Mobile</span>
-                    <span className="font-medium text-foreground flex items-center gap-1">
-                      <Phone className="w-3 h-3 text-foreground/30" />
+                  <div className="bg-background p-2.5 rounded-lg border border-border">
+                    <span className="text-muted block text-xs">Mobile</span>
+                    <span className="font-medium text-foreground flex items-center gap-1 font-mono tabular-nums">
+                      <Phone className="w-3.5 h-3.5 text-muted" strokeWidth={1.5} />
                       {selectedPatient.mobile || '-'}
                     </span>
                   </div>
                 </div>
 
                 {/* Condition */}
-                <div className="bg-primary/5 p-3.5 rounded-md border border-primary/10 text-xs space-y-1">
-                  <div className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Activity className="w-4 h-4 text-primary" />
+                <div className="bg-primary/5 p-3.5 rounded-lg border border-primary/15 text-xs space-y-1">
+                  <div className="font-medium text-foreground flex items-center gap-1.5">
+                    <Activity className="w-4 h-4 text-primary" strokeWidth={1.5} />
                     Condition: {selectedPatient.condition}
                   </div>
-                  <p className="text-foreground/60 leading-relaxed">
-                    <span className="font-medium text-foreground/70">History: </span>
+                  <p className="text-secondary leading-relaxed">
+                    <span className="font-medium text-foreground">History: </span>
                     {selectedPatient.history || 'No detailed clinical history recorded yet.'}
                   </p>
                 </div>
               </div>
 
               {/* Sessions & Income Tabs */}
-              <div className="bg-surface rounded-lg border border-border overflow-hidden">
+              <div className="bg-surface rounded-xl border border-border overflow-hidden">
                 <div className="flex border-b border-border bg-background px-4 pt-3">
                   <button
                     onClick={() => setActiveTab('sessions')}
-                    className={`px-4 py-2.5 font-medium text-xs transition border-b-2 ${
+                    className={`px-4 py-2.5 font-medium text-xs transition-colors duration-150 border-b-2 tabular-nums ${
                       activeTab === 'sessions'
                         ? 'border-primary text-primary bg-surface'
-                        : 'border-transparent text-foreground/40 hover:text-foreground/70'
+                        : 'border-transparent text-muted hover:text-foreground'
                     }`}
                   >
                     Sessions ({patientSessions.length})
                   </button>
                   <button
                     onClick={() => setActiveTab('income')}
-                    className={`px-4 py-2.5 font-medium text-xs transition border-b-2 ${
+                    className={`px-4 py-2.5 font-medium text-xs transition-colors duration-150 border-b-2 tabular-nums ${
                       activeTab === 'income'
                         ? 'border-primary text-primary bg-surface'
-                        : 'border-transparent text-foreground/40 hover:text-foreground/70'
+                        : 'border-transparent text-muted hover:text-foreground'
                     }`}
                   >
                     Income ({patientIncome.length})
@@ -314,17 +314,17 @@ export default function OverviewDashboard() {
                 {activeTab === 'sessions' && (
                   <div className="p-4 sm:p-5 space-y-4">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-semibold text-foreground/70 uppercase tracking-wider">All Sessions</h4>
+                      <h4 className="text-xs font-medium text-secondary">All sessions</h4>
                       <button
                         onClick={() => setLogSessionModal(true)}
-                        className="px-3 py-1.5 bg-primary hover:opacity-90 text-white text-xs font-medium rounded-md flex items-center gap-1 transition"
+                        className="h-8 px-3 bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors duration-150"
                       >
-                        <Plus className="w-3.5 h-3.5" /> Log Session
+                        <Plus className="w-3.5 h-3.5" strokeWidth={1.5} /> Log session
                       </button>
                     </div>
 
                     {patientSessions.length === 0 ? (
-                      <div className="text-center py-8 text-foreground/30 text-xs">
+                      <div className="text-center py-8 text-muted text-xs">
                         No sessions recorded for this patient yet.
                       </div>
                     ) : (
@@ -333,7 +333,7 @@ export default function OverviewDashboard() {
                         <div className="hidden sm:block overflow-x-auto">
                           <table className="w-full text-left text-xs border-collapse">
                             <thead>
-                              <tr className="border-b border-border text-foreground/35 font-medium uppercase">
+                              <tr className="border-b border-border text-muted font-medium">
                                 <th className="py-2.5 px-2">Date</th>
                                 <th className="py-2.5 px-2">Type</th>
                                 <th className="py-2.5 px-2">Treatment</th>
@@ -342,19 +342,19 @@ export default function OverviewDashboard() {
                             </thead>
                             <tbody className="divide-y divide-border">
                               {patientSessions.map((s) => (
-                                <tr key={s.id} className="hover:bg-background/50">
-                                  <td className="py-2.5 px-2 font-mono text-foreground/70">{s.date}</td>
+                                <tr key={s.id} className="hover:bg-background/60 transition-colors duration-150">
+                                  <td className="py-2.5 px-2 font-mono text-secondary tabular-nums">{s.date}</td>
                                   <td className="py-2.5 px-2">
-                                    <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                                      s.type === 'Hospital' ? 'bg-foreground/5 text-foreground/60' : 'bg-primary/10 text-primary'
+                                    <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${
+                                      s.type === 'Hospital' ? 'bg-raised text-secondary' : 'bg-primary/10 text-primary'
                                     }`}>
                                       {s.type}
                                     </span>
                                   </td>
                                   <td className="py-2.5 px-2 font-medium text-foreground">{s.treatment}</td>
                                   <td className="py-2.5 px-2">
-                                    <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                                      s.status === 'Billed' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-accent'
+                                    <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${
+                                      s.status === 'Billed' ? 'bg-primary/10 text-primary' : 'bg-amber-50 text-amber-800'
                                     }`}>
                                       {s.status}
                                     </span>
@@ -368,18 +368,18 @@ export default function OverviewDashboard() {
                         {/* Mobile cards */}
                         <div className="sm:hidden space-y-2">
                           {patientSessions.map((s) => (
-                            <div key={s.id} className="p-3 bg-background rounded-md border border-border text-xs space-y-1.5">
+                            <div key={s.id} className="p-3 bg-background rounded-lg border border-border text-xs space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <span className="font-mono text-foreground/60">{s.date}</span>
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                                  s.status === 'Billed' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-accent'
+                                <span className="font-mono text-secondary tabular-nums">{s.date}</span>
+                                <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${
+                                  s.status === 'Billed' ? 'bg-primary/10 text-primary' : 'bg-amber-50 text-amber-800'
                                 }`}>
                                   {s.status}
                                 </span>
                               </div>
                               <p className="font-medium text-foreground">{s.treatment}</p>
-                              <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-medium ${
-                                s.type === 'Hospital' ? 'bg-foreground/5 text-foreground/60' : 'bg-primary/10 text-primary'
+                              <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium ${
+                                s.type === 'Hospital' ? 'bg-raised text-secondary' : 'bg-primary/10 text-primary'
                               }`}>
                                 {s.type}
                               </span>
@@ -391,18 +391,18 @@ export default function OverviewDashboard() {
 
                     {/* Unbilled subsection */}
                     <div className="pt-4 border-t border-border">
-                      <h4 className="text-xs font-semibold text-accent uppercase tracking-wider mb-2">Unbilled Sessions</h4>
+                      <h4 className="text-xs font-medium text-amber-700 mb-2">Unbilled sessions</h4>
                       {patientUnbilledSessions.length === 0 ? (
-                        <p className="text-xs text-foreground/30">No pending unbilled sessions.</p>
+                        <p className="text-xs text-muted">No pending unbilled sessions.</p>
                       ) : (
-                        <div className="bg-accent/5 border border-accent/15 rounded-md p-3 space-y-2">
+                        <div className="bg-amber-50/70 border border-amber-200 rounded-lg p-3 space-y-2">
                           {patientUnbilledSessions.map((us) => (
-                            <div key={us.id} className="flex items-center justify-between text-xs py-1 border-b border-accent/10 last:border-0">
+                            <div key={us.id} className="flex items-center justify-between text-xs py-1 border-b border-amber-200/60 last:border-0">
                               <div>
-                                <span className="font-mono text-foreground/50 mr-2">{us.date}</span>
+                                <span className="font-mono text-secondary mr-2 tabular-nums">{us.date}</span>
                                 <span className="font-medium text-foreground">{us.treatment}</span>
                               </div>
-                              <span className="text-[10px] font-medium text-accent bg-accent/10 px-2 py-0.5 rounded">Unbilled</span>
+                              <span className="text-xs font-medium text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-md">Unbilled</span>
                             </div>
                           ))}
                         </div>
@@ -415,17 +415,17 @@ export default function OverviewDashboard() {
                 {activeTab === 'income' && (
                   <div className="p-4 sm:p-5 space-y-4">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-semibold text-foreground/70 uppercase tracking-wider">Income Records</h4>
+                      <h4 className="text-xs font-medium text-secondary">Income records</h4>
                       <button
                         onClick={() => setAddIncomeModal(true)}
-                        className="px-3 py-1.5 bg-primary hover:opacity-90 text-white text-xs font-medium rounded-md flex items-center gap-1 transition"
+                        className="h-8 px-3 bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors duration-150"
                       >
-                        <Plus className="w-3.5 h-3.5" /> Add Income
+                        <Plus className="w-3.5 h-3.5" strokeWidth={1.5} /> Add income
                       </button>
                     </div>
 
                     {patientIncome.length === 0 ? (
-                      <div className="text-center py-8 text-foreground/30 text-xs">
+                      <div className="text-center py-8 text-muted text-xs">
                         No financial records found for this patient.
                       </div>
                     ) : (
@@ -434,9 +434,9 @@ export default function OverviewDashboard() {
                         <div className="hidden sm:block overflow-x-auto">
                           <table className="w-full text-left text-xs border-collapse">
                             <thead>
-                              <tr className="border-b border-border text-foreground/35 font-medium uppercase">
+                              <tr className="border-b border-border text-muted font-medium">
                                 <th className="py-2.5 px-2">Date</th>
-                                <th className="py-2.5 px-2">Receipt #</th>
+                                <th className="py-2.5 px-2">Receipt no</th>
                                 <th className="py-2.5 px-2">Amount</th>
                                 <th className="py-2.5 px-2">Mode</th>
                                 <th className="py-2.5 px-2">Status</th>
@@ -444,14 +444,14 @@ export default function OverviewDashboard() {
                             </thead>
                             <tbody className="divide-y divide-border">
                               {patientIncome.map((inc) => (
-                                <tr key={inc.id} className="hover:bg-background/50">
-                                  <td className="py-2.5 px-2 font-mono text-foreground/70">{inc.date}</td>
-                                  <td className="py-2.5 px-2 font-mono text-xs text-primary">{inc.receiptNo}</td>
-                                  <td className="py-2.5 px-2 font-semibold text-primary">₹{inc.amount}</td>
-                                  <td className="py-2.5 px-2 text-foreground/60">{inc.mode}</td>
+                                <tr key={inc.id} className="hover:bg-background/60 transition-colors duration-150">
+                                  <td className="py-2.5 px-2 font-mono text-secondary tabular-nums">{inc.date}</td>
+                                  <td className="py-2.5 px-2 font-mono text-xs text-primary tabular-nums">{inc.receiptNo}</td>
+                                  <td className="py-2.5 px-2 font-medium text-foreground tabular-nums">₹{inc.amount}</td>
+                                  <td className="py-2.5 px-2 text-secondary">{inc.mode}</td>
                                   <td className="py-2.5 px-2">
-                                    <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                                      inc.status === 'Completed' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-accent'
+                                    <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${
+                                      inc.status === 'Completed' ? 'bg-primary/10 text-primary' : 'bg-amber-50 text-amber-800'
                                     }`}>
                                       {inc.status}
                                     </span>
@@ -465,15 +465,15 @@ export default function OverviewDashboard() {
                         {/* Mobile cards */}
                         <div className="sm:hidden space-y-2">
                           {patientIncome.map((inc) => (
-                            <div key={inc.id} className="p-3 bg-background rounded-md border border-border text-xs space-y-1.5">
+                            <div key={inc.id} className="p-3 bg-background rounded-lg border border-border text-xs space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <span className="font-mono text-foreground/60">{inc.date}</span>
-                                <span className="font-semibold text-primary">₹{inc.amount}</span>
+                                <span className="font-mono text-secondary tabular-nums">{inc.date}</span>
+                                <span className="font-medium text-foreground tabular-nums">₹{inc.amount}</span>
                               </div>
                               <div className="flex items-center justify-between">
-                                <span className="font-mono text-foreground/40 text-[10px]">{inc.receiptNo}</span>
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                                  inc.status === 'Completed' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-accent'
+                                <span className="font-mono text-muted text-xs tabular-nums">{inc.receiptNo}</span>
+                                <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${
+                                  inc.status === 'Completed' ? 'bg-primary/10 text-primary' : 'bg-amber-50 text-amber-800'
                                 }`}>
                                   {inc.status}
                                 </span>
@@ -488,9 +488,9 @@ export default function OverviewDashboard() {
               </div>
             </>
           ) : (
-            <div className="bg-surface p-12 rounded-lg border border-border text-center text-foreground/30 space-y-2">
-              <UserCheck className="w-10 h-10 text-foreground/15 mx-auto" />
-              <p className="text-sm font-medium">Select a patient to view history and log sessions.</p>
+            <div className="bg-surface p-12 rounded-xl border border-border text-center text-muted space-y-2">
+              <UserCheck className="w-8 h-8 text-muted mx-auto" strokeWidth={1.5} />
+              <p className="text-sm font-medium text-secondary">Select a patient to view history and log sessions.</p>
             </div>
           )}
         </div>
@@ -500,32 +500,32 @@ export default function OverviewDashboard() {
       {/* Modal: Log Session */}
       {logSessionModal && (
         <div className="fixed inset-0 z-50 bg-foreground/50 flex items-center justify-center p-4">
-          <div className="bg-surface w-full max-w-md rounded-lg shadow-xl p-5 space-y-4 border border-border">
+          <div className="bg-surface w-full max-w-md rounded-xl p-5 space-y-4 border border-border">
             <div className="flex items-center justify-between pb-2 border-b border-border">
-              <h3 className="text-base font-semibold text-foreground">Log Treatment Session</h3>
-              <button onClick={() => setLogSessionModal(false)} className="text-foreground/30 hover:text-foreground">
-                <X className="w-5 h-5" />
+              <h3 className="text-base font-medium text-foreground">Log treatment session</h3>
+              <button onClick={() => setLogSessionModal(false)} className="text-muted hover:text-foreground transition-colors duration-150">
+                <X className="w-5 h-5" strokeWidth={1.5} />
               </button>
             </div>
 
             <form onSubmit={handleLogSession} className="space-y-4 text-xs">
               <div>
-                <label className="block font-medium text-foreground/60 mb-1">Session Date</label>
+                <label className="block font-medium text-secondary mb-1">Session date</label>
                 <input
                   type="date"
                   value={sessionForm.date}
                   onChange={(e) => setSessionForm({ ...sessionForm, date: e.target.value })}
-                  className="w-full p-2.5 bg-background border border-border rounded-md text-foreground"
+                  className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
                   required
                 />
               </div>
 
               <div>
-                <label className="block font-medium text-foreground/60 mb-1">Session Type</label>
+                <label className="block font-medium text-secondary mb-1">Session type</label>
                 <select
                   value={sessionForm.type}
                   onChange={(e) => setSessionForm({ ...sessionForm, type: e.target.value })}
-                  className="w-full p-2.5 bg-background border border-border rounded-md text-foreground"
+                  className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
                 >
                   <option value="Direct">Direct Clinic Patient</option>
                   <option value="Hospital">Hospital Patient</option>
@@ -533,13 +533,13 @@ export default function OverviewDashboard() {
               </div>
 
               <div>
-                <label className="block font-medium text-foreground/60 mb-1">Treatment Details</label>
+                <label className="block font-medium text-secondary mb-1">Treatment details</label>
                 <textarea
                   rows="3"
                   placeholder="e.g. IFT 20 min + Ultrasound + Lumbar mobilization"
                   value={sessionForm.treatment}
                   onChange={(e) => setSessionForm({ ...sessionForm, treatment: e.target.value })}
-                  className="w-full p-2.5 bg-background border border-border rounded-md text-foreground"
+                  className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
                   required
                 />
               </div>
@@ -548,15 +548,15 @@ export default function OverviewDashboard() {
                 <button
                   type="button"
                   onClick={() => setLogSessionModal(false)}
-                  className="w-1/2 py-2.5 bg-muted hover:bg-muted/80 font-medium text-foreground/70 rounded-md"
+                  className="w-1/2 h-9 bg-raised hover:bg-border border border-border font-medium text-foreground rounded-lg transition-colors duration-150"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="w-1/2 py-2.5 bg-primary hover:opacity-90 font-medium text-white rounded-md"
+                  className="w-1/2 h-9 bg-primary hover:bg-primary-hover font-medium text-white rounded-lg transition-colors duration-150"
                 >
-                  Save Session
+                  Save session
                 </button>
               </div>
             </form>
@@ -567,45 +567,45 @@ export default function OverviewDashboard() {
       {/* Modal: Add Income */}
       {addIncomeModal && (
         <div className="fixed inset-0 z-50 bg-foreground/50 flex items-center justify-center p-4">
-          <div className="bg-surface w-full max-w-md rounded-lg shadow-xl p-5 space-y-4 border border-border">
+          <div className="bg-surface w-full max-w-md rounded-xl p-5 space-y-4 border border-border">
             <div className="flex items-center justify-between pb-2 border-b border-border">
-              <h3 className="text-base font-semibold text-foreground">Record Income Payment</h3>
-              <button onClick={() => setAddIncomeModal(false)} className="text-foreground/30 hover:text-foreground">
-                <X className="w-5 h-5" />
+              <h3 className="text-base font-medium text-foreground">Record income payment</h3>
+              <button onClick={() => setAddIncomeModal(false)} className="text-muted hover:text-foreground transition-colors duration-150">
+                <X className="w-5 h-5" strokeWidth={1.5} />
               </button>
             </div>
 
             <form onSubmit={handleAddIncome} className="space-y-4 text-xs">
               <div>
-                <label className="block font-medium text-foreground/60 mb-1">Payment Date</label>
+                <label className="block font-medium text-secondary mb-1">Payment date</label>
                 <input
                   type="date"
                   value={incomeForm.date}
                   onChange={(e) => setIncomeForm({ ...incomeForm, date: e.target.value })}
-                  className="w-full p-2.5 bg-background border border-border rounded-md text-foreground"
+                  className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
                   required
                 />
               </div>
 
               <div>
-                <label className="block font-medium text-foreground/60 mb-1">Amount (₹)</label>
+                <label className="block font-medium text-secondary mb-1">Amount (₹)</label>
                 <input
                   type="number"
                   placeholder="600"
                   value={incomeForm.amount}
                   onChange={(e) => setIncomeForm({ ...incomeForm, amount: e.target.value })}
-                  className="w-full p-2.5 bg-background border border-border rounded-md text-foreground font-semibold"
+                  className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground font-medium tabular-nums focus:outline-none focus:border-primary"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block font-medium text-foreground/60 mb-1">Payment Mode</label>
+                  <label className="block font-medium text-secondary mb-1">Payment mode</label>
                   <select
                     value={incomeForm.mode}
                     onChange={(e) => setIncomeForm({ ...incomeForm, mode: e.target.value })}
-                    className="w-full p-2.5 bg-background border border-border rounded-md text-foreground"
+                    className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
                   >
                     <option value="Online">Online / GPay</option>
                     <option value="Cash">Cash</option>
@@ -613,11 +613,11 @@ export default function OverviewDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-medium text-foreground/60 mb-1">Status</label>
+                  <label className="block font-medium text-secondary mb-1">Status</label>
                   <select
                     value={incomeForm.status}
                     onChange={(e) => setIncomeForm({ ...incomeForm, status: e.target.value })}
-                    className="w-full p-2.5 bg-background border border-border rounded-md text-foreground"
+                    className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
                   >
                     <option value="Completed">Completed</option>
                     <option value="Pending">Pending</option>
@@ -626,13 +626,13 @@ export default function OverviewDashboard() {
               </div>
 
               <div>
-                <label className="block font-medium text-foreground/60 mb-1">Payment Note</label>
+                <label className="block font-medium text-secondary mb-1">Payment note</label>
                 <input
                   type="text"
                   placeholder="Package of 5 sessions"
                   value={incomeForm.note}
                   onChange={(e) => setIncomeForm({ ...incomeForm, note: e.target.value })}
-                  className="w-full p-2.5 bg-background border border-border rounded-md text-foreground"
+                  className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -640,15 +640,15 @@ export default function OverviewDashboard() {
                 <button
                   type="button"
                   onClick={() => setAddIncomeModal(false)}
-                  className="w-1/2 py-2.5 bg-muted hover:bg-muted/80 font-medium text-foreground/70 rounded-md"
+                  className="w-1/2 h-9 bg-raised hover:bg-border border border-border font-medium text-foreground rounded-lg transition-colors duration-150"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="w-1/2 py-2.5 bg-primary hover:opacity-90 font-medium text-white rounded-md"
+                  className="w-1/2 h-9 bg-primary hover:bg-primary-hover font-medium text-white rounded-lg transition-colors duration-150"
                 >
-                  Record Payment
+                  Record payment
                 </button>
               </div>
             </form>

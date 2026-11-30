@@ -136,8 +136,8 @@ const defaultSeedData = {
       billNo: "RCPT-20240803-001",
       date: "2024-08-03",
       therapistId: "doc_1",
-      therapistName: "Dr. Shantanu Waidande",
-      therapistQual: "BPTh, MPTh (Musculoskeletal)",
+      therapistName: "Dr. Shantanu Waidande (PT)",
+      therapistQual: "B.P.Th, Msc Sport Medicine (UK)",
       therapistRegNo: "PT-2024/8912",
       patientId: "p_101",
       patientName: "Rajesh Sharma",
@@ -156,8 +156,8 @@ const defaultSeedData = {
   therapists: [
     {
       id: "doc_1",
-      name: "Dr. Shantanu Waidande",
-      qualification: "BPTh, MPTh (Musculoskeletal)",
+      name: "Dr. Shantanu Waidande (PT)",
+      qualification: "B.P.Th, Msc Sport Medicine (UK)",
       regNo: "PT-2024/8912"
     }
   ]

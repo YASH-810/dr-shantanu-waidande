@@ -76,7 +76,7 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
       console.warn("Firebase Auth Error, falling back to Demo Doctor session:", error.message);
       // Fallback to demo mode if Firebase project is not linked yet
-      return loginAsDemoDoctor("Dr. Shantanu Waidande", "shantanu@physioclinic.com");
+      return loginAsDemoDoctor("Dr. Shantanu Waidande (PT)", "shantanu@physioclinic.com");
     }
   };
 
@@ -119,13 +119,13 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const loginAsDemoDoctor = (name = "Dr. Shantanu Waidande", email = "shantanu@physioclinic.com") => {
+  const loginAsDemoDoctor = (name = "Dr. Shantanu Waidande (PT)", email = "shantanu@physioclinic.com") => {
     const demoUser = {
       uid: "demo_doc_101",
       email: email,
       displayName: name,
       photoURL: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80",
-      qualification: "BPTh, MPTh (Musculoskeletal)",
+      qualification: "B.P.Th, Msc Sport Medicine (UK)",
       regNo: "PT-2024/8912"
     };
     localStorage.setItem('physio_demo_user', JSON.stringify(demoUser));

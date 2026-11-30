@@ -3,12 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import { getLocalDB, saveLocalDB, generateId, numberToWords } from '@/lib/db';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { 
-  Printer, 
-  Save, 
-  ArrowLeft, 
-  CheckCircle2, 
-  FileText, 
+import {
+  Printer,
+  Save,
+  ArrowLeft,
+  CheckCircle2,
   Plus,
   Trash2
 } from 'lucide-react';
@@ -31,8 +30,8 @@ export default function CreateReceiptPage() {
   const [form, setForm] = useState({
     billNo: `RCPT-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-001`,
     date: new Date().toISOString().slice(0, 10),
-    docName: "Dr. Shantanu Waidande",
-    docQual: "BPTh, MPTh (Musculoskeletal)",
+    docName: "Dr. Shantanu Waidande (PT)",
+    docQual: "B.P.Th, Msc Sport Medicine (UK)",
     docReg: "PT-2024/8912",
     patientId: "",
     patName: "",
@@ -174,11 +173,11 @@ export default function CreateReceiptPage() {
 
   return (
     <div className="space-y-6">
-      
+
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed top-4 right-4 z-50 px-4 py-3 bg-foreground text-primary-light border border-foreground/80 rounded-lg shadow-md text-xs font-medium flex items-center gap-2 print:hidden">
-          <CheckCircle2 className="w-4 h-4" />
+        <div className="fixed top-4 right-4 z-50 px-4 py-3 bg-foreground text-surface border border-border rounded-lg text-xs font-medium flex items-center gap-2 print:hidden">
+          <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.5} />
           {toast}
         </div>
       )}
@@ -188,57 +187,58 @@ export default function CreateReceiptPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => router.back()}
-            className="p-2 bg-surface hover:bg-foreground/5 border border-border text-foreground/70 rounded-md transition"
+            className="w-9 h-9 bg-surface hover:bg-raised border border-border text-secondary rounded-lg inline-flex items-center justify-center transition-colors duration-150"
+            aria-label="Go back"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
           </button>
           <div>
-            <h1 className="text-xl sm:text-2xl font-semibold text-foreground tracking-tight flex items-center gap-2 font-serif">
-              <FileText className="w-5 h-5 text-primary" /> Create Patient Receipt
+            <h1 className="text-2xl sm:text-3xl font-serif font-normal text-foreground tracking-[-0.02em] m-0">
+              Create patient receipt
             </h1>
-            <p className="text-xs text-foreground/50">Printable A5 layout for clinical documentation</p>
+            <p className="text-sm text-secondary mt-1 m-0">Printable A5 layout for clinical documentation</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={handleSaveReceipt}
-            className="px-4 py-2 bg-surface hover:bg-foreground/5 border border-border text-foreground text-xs font-medium rounded-md flex items-center gap-1.5 transition"
+            className="h-9 px-4 bg-raised hover:bg-border border border-border text-foreground text-xs font-medium rounded-lg inline-flex items-center gap-1.5 transition-colors duration-150"
           >
-            <Save className="w-4 h-4 text-primary" /> Save Receipt
+            <Save className="w-4 h-4 text-primary" strokeWidth={1.5} /> Save receipt
           </button>
 
           <button
             onClick={handlePrint}
-            className="px-4 py-2 bg-primary hover:opacity-90 text-white text-xs font-medium rounded-md flex items-center gap-1.5 shadow-sm transition active:scale-[0.98]"
+            className="h-9 px-4 bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-lg inline-flex items-center gap-1.5 transition-colors duration-150 active:scale-[0.98]"
           >
-            <Printer className="w-4 h-4" /> Print A5 Receipt
+            <Printer className="w-4 h-4" strokeWidth={1.5} /> Print A5 receipt
           </button>
         </div>
       </div>
 
       {/* Main Grid: Form Inputs (Left) vs Live A5 Paper (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
+
         {/* Left: Input Form Controls */}
-        <div className="lg:col-span-5 bg-surface p-5 rounded-lg border border-border space-y-4 text-xs print:hidden">
-          
+        <div className="lg:col-span-5 bg-surface p-5 rounded-xl border border-border space-y-4 text-xs print:hidden">
+
           <div className="flex items-center justify-between pb-2 border-b border-border">
-            <h2 className="font-semibold text-foreground text-sm flex items-center gap-1.5">
-              Receipt Parameters
+            <h2 className="font-medium text-foreground text-sm">
+              Receipt parameters
             </h2>
-            <span className="text-[11px] font-mono text-primary font-medium">{form.billNo}</span>
+            <span className="text-xs font-mono text-primary font-medium tabular-nums">{form.billNo}</span>
           </div>
 
           {/* Quick Select Registered Patient */}
           <div>
-            <label className="block font-medium text-foreground/70 mb-1">Select Registered Patient</label>
+            <label className="block font-medium text-secondary mb-1">Select registered patient</label>
             <select
               value={form.patientId}
               onChange={handlePatientSelect}
-              className="w-full p-2 bg-background border border-border rounded-md text-foreground font-medium focus:outline-none focus:border-primary"
+              className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground font-medium focus:outline-none focus:border-primary"
             >
-              <option value="">-- Manual Entry / Pick from Register --</option>
+              <option value="">-- Manual entry / pick from register --</option>
               {patients.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name} ({p.caseNo || 'No Case'}) - {p.condition}
@@ -249,58 +249,58 @@ export default function CreateReceiptPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium text-foreground/70 mb-1">Receipt / Bill No</label>
+              <label className="block font-medium text-secondary mb-1">Receipt / Bill no</label>
               <input
                 type="text"
                 value={form.billNo}
                 onChange={(e) => setForm({ ...form, billNo: e.target.value })}
-                className="w-full p-2 bg-background border border-border rounded-md font-mono text-foreground"
+                className="w-full p-2.5 bg-background border border-border rounded-lg font-mono text-foreground tabular-nums focus:outline-none focus:border-primary"
               />
             </div>
             <div>
-              <label className="block font-medium text-foreground/70 mb-1">Billing Date</label>
+              <label className="block font-medium text-secondary mb-1">Billing date</label>
               <input
                 type="date"
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
-                className="w-full p-2 bg-background border border-border rounded-md text-foreground"
+                className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground tabular-nums focus:outline-none focus:border-primary"
               />
             </div>
           </div>
 
           {/* Patient Info Fields */}
           <div className="space-y-3 pt-2 border-t border-border">
-            <p className="font-medium text-foreground/50 uppercase tracking-wider text-[10px]">Patient Details</p>
-            
+            <p className="font-medium text-muted text-xs">Patient details</p>
+
             <div>
-              <label className="block font-medium text-foreground/70 mb-1">Patient Name *</label>
+              <label className="block font-medium text-secondary mb-1">Patient name *</label>
               <input
                 type="text"
                 value={form.patName}
                 onChange={(e) => setForm({ ...form, patName: e.target.value })}
-                placeholder="Full Patient Name"
-                className="w-full p-2 bg-background border border-border rounded-md font-medium text-foreground"
+                placeholder="Full patient name"
+                className="w-full p-2.5 bg-background border border-border rounded-lg font-medium text-foreground focus:outline-none focus:border-primary"
                 required
               />
             </div>
 
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block font-medium text-foreground/70 mb-1">Age</label>
+                <label className="block font-medium text-secondary mb-1">Age</label>
                 <input
                   type="text"
                   value={form.age}
                   onChange={(e) => setForm({ ...form, age: e.target.value })}
                   placeholder="34"
-                  className="w-full p-2 bg-background border border-border rounded-md text-foreground"
+                  className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground tabular-nums focus:outline-none focus:border-primary"
                 />
               </div>
               <div>
-                <label className="block font-medium text-foreground/70 mb-1">Gender</label>
+                <label className="block font-medium text-secondary mb-1">Gender</label>
                 <select
                   value={form.sex}
                   onChange={(e) => setForm({ ...form, sex: e.target.value })}
-                  className="w-full p-2 bg-background border border-border rounded-md text-foreground"
+                  className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
                 >
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
@@ -308,13 +308,13 @@ export default function CreateReceiptPage() {
                 </select>
               </div>
               <div>
-                <label className="block font-medium text-foreground/70 mb-1">Mobile</label>
+                <label className="block font-medium text-secondary mb-1">Mobile</label>
                 <input
                   type="text"
                   value={form.mobile}
                   onChange={(e) => setForm({ ...form, mobile: e.target.value })}
                   placeholder="98230..."
-                  className="w-full p-2 bg-background border border-border rounded-md text-foreground"
+                  className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground tabular-nums focus:outline-none focus:border-primary"
                 />
               </div>
             </div>
@@ -323,13 +323,13 @@ export default function CreateReceiptPage() {
           {/* Service Items Section */}
           <div className="space-y-3 pt-2 border-t border-border">
             <div className="flex items-center justify-between">
-              <p className="font-medium text-foreground/50 uppercase tracking-wider text-[10px]">Service Items</p>
+              <p className="font-medium text-muted text-xs">Service items</p>
               <button
                 type="button"
                 onClick={handleAddService}
-                className="text-[11px] font-medium text-primary hover:underline flex items-center gap-1"
+                className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
               >
-                <Plus className="w-3 h-3" /> Add Service Row
+                <Plus className="w-3.5 h-3.5" strokeWidth={1.5} /> Add service row
               </button>
             </div>
 
@@ -338,28 +338,29 @@ export default function CreateReceiptPage() {
                 <div key={index} className="flex items-center gap-2">
                   <input
                     type="text"
-                    placeholder="Treatment Description"
+                    placeholder="Treatment description"
                     value={item.service}
                     onChange={(e) => handleServiceChange(index, 'service', e.target.value)}
-                    className="flex-1 p-2 bg-background border border-border rounded-md text-xs text-foreground font-medium"
+                    className="flex-1 p-2.5 bg-background border border-border rounded-lg text-xs text-foreground font-medium focus:outline-none focus:border-primary"
                   />
                   <div className="w-24 relative">
-                    <span className="absolute left-2 top-2 text-foreground/40 font-mono">₹</span>
+                    <span className="absolute left-2.5 top-2.5 text-muted font-mono">₹</span>
                     <input
                       type="number"
                       placeholder="500"
                       value={item.amount}
                       onChange={(e) => handleServiceChange(index, 'amount', e.target.value)}
-                      className="w-full pl-5 pr-2 py-2 bg-background border border-border rounded-md text-xs font-semibold text-foreground"
+                      className="w-full pl-6 pr-2 py-2.5 bg-background border border-border rounded-lg text-xs font-medium text-foreground tabular-nums focus:outline-none focus:border-primary"
                     />
                   </div>
                   {serviceItems.length > 1 && (
                     <button
                       type="button"
                       onClick={() => handleRemoveService(index)}
-                      className="p-1.5 text-foreground/30 hover:text-red-500 rounded transition"
+                      className="p-1.5 text-muted hover:text-red-700 rounded-lg transition-colors duration-150"
+                      aria-label="Remove service row"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   )}
                 </div>
@@ -370,20 +371,20 @@ export default function CreateReceiptPage() {
           {/* Payment & Mode */}
           <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
             <div>
-              <label className="block font-medium text-foreground/70 mb-1">Total Bill Amount</label>
+              <label className="block font-medium text-secondary mb-1">Total bill amount</label>
               <input
                 type="text"
                 value={`₹ ${totalAmountNum}`}
                 readOnly
-                className="w-full p-2 bg-primary/8 border border-primary/20 rounded-md font-semibold text-primary text-base"
+                className="w-full p-2.5 bg-primary/8 border border-primary/20 rounded-lg font-medium text-primary text-base tabular-nums"
               />
             </div>
             <div>
-              <label className="block font-medium text-foreground/70 mb-1">Payment Mode</label>
+              <label className="block font-medium text-secondary mb-1">Payment mode</label>
               <select
                 value={form.mode}
                 onChange={(e) => setForm({ ...form, mode: e.target.value })}
-                className="w-full p-2 bg-background border border-border rounded-md text-foreground font-medium"
+                className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground font-medium focus:outline-none focus:border-primary"
               >
                 <option value="Online">Online / GPay</option>
                 <option value="Cash">Cash</option>
@@ -393,28 +394,28 @@ export default function CreateReceiptPage() {
           </div>
 
           <div>
-            <label className="block font-medium text-foreground/70 mb-1">Transaction Ref / Note</label>
+            <label className="block font-medium text-secondary mb-1">Transaction ref / note</label>
             <input
               type="text"
               value={form.transId}
               onChange={(e) => setForm({ ...form, transId: e.target.value })}
-              className="w-full p-2 bg-background border border-border rounded-md font-mono text-foreground"
+              className="w-full p-2.5 bg-background border border-border rounded-lg font-mono text-foreground focus:outline-none focus:border-primary"
             />
           </div>
 
         </div>
 
         {/* Right: Live A5 Printable Paper Preview — Responsive Scroll Container */}
-        <div className="lg:col-span-7 overflow-x-auto w-full flex justify-center bg-muted/40 p-3 sm:p-6 rounded-lg border border-border print:p-0 print:bg-white print:border-none print:shadow-none">
-          
+        <div className="lg:col-span-7 overflow-x-auto w-full flex justify-center bg-raised/60 p-3 sm:p-6 rounded-xl border border-border print:p-0 print:bg-white print:border-none print:shadow-none">
+
           <div className="w-full max-w-[210mm] min-h-[148mm] bg-white p-6 sm:p-8 text-black shadow-sm rounded-sm font-sans flex flex-col justify-between border border-border print:shadow-none print:border-none print:w-full print:h-auto">
-            
+
             {/* Receipt Header */}
             <div>
               <div className="flex justify-between items-start border-b-2 border-black pb-4">
                 <div>
-                  <h2 className="text-xl font-bold uppercase tracking-tight text-neutral-900 font-serif">{form.docName || 'Dr. Name'}</h2>
-                  <p className="text-xs font-medium text-neutral-700">{form.docQual || 'Qualification'}</p>
+                  <h2 className="text-xl font-bold uppercase tracking-tight text-neutral-900 font-serif">{form.docName || 'Dr. Shantanu Waidande (PT)'}</h2>
+                  <p className="text-xs font-medium text-neutral-700">{form.docQual || 'B.P.Th, Msc Sport Medicine (UK)'}</p>
                   <p className="text-[10px] text-neutral-500 italic">Reg. No: {form.docReg || 'PT-XXXX'}</p>
                 </div>
                 <div className="text-right">
