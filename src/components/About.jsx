@@ -6,12 +6,12 @@ const qualifications = [
   {
     icon: GraduationCap,
     title: 'B.P.Th – Bachelor of Physiotherapy',
-    sub: 'Maharashtra University of health sciences (MUHS)',
+    sub: 'Maharashtra University of health sciences (MUHS), Maharashtra, India',
   },
   {
     icon: Award,
     title: 'Msc Sport Medicine (UK)',
-    sub: 'LIVERPOOL HOPE UNIVERSITY',
+    sub: 'Liverpool Hope University, England, UK',
   },
   {
     icon: ClipboardCheck,
