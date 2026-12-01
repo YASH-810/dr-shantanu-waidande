@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { getLocalDB, saveLocalDB, generateId } from '@/lib/db';
 import {
   Search,
@@ -19,6 +20,9 @@ import {
 } from 'lucide-react';
 
 export default function PatientsPage() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const basePath = pathname?.startsWith('/demo') ? '/demo' : '/dashboard';
   const [patients, setPatients] = useState([]);
   const [sessions, setSessions] = useState([]);
 
@@ -42,7 +46,7 @@ export default function PatientsPage() {
 
   const [formData, setFormData] = useState({
     caseNo: '', name: '', age: '', gender: 'M', condition: '', history: '',
-    referredBy: '', startDate: new Date().toISOString().slice(0, 10),
+    startDate: new Date().toISOString().slice(0, 10),
     status: 'Active', mobile: '', address: ''
   });
 
@@ -70,7 +74,7 @@ export default function PatientsPage() {
       setFormData({
         caseNo: patient.caseNo || '', name: patient.name || '', age: patient.age || '',
         gender: patient.gender || 'M', condition: patient.condition || '', history: patient.history || '',
-        referredBy: patient.referredBy || '', startDate: patient.startDate || new Date().toISOString().slice(0, 10),
+        startDate: patient.startDate || new Date().toISOString().slice(0, 10),
         status: patient.status || 'Active', mobile: patient.mobile || '', address: patient.address || ''
       });
     } else {
@@ -78,7 +82,7 @@ export default function PatientsPage() {
       const nextNo = `PC-2024-${String(patients.length + 1).padStart(3, '0')}`;
       setFormData({
         caseNo: nextNo, name: '', age: '', gender: 'M', condition: '', history: '',
-        referredBy: '', startDate: new Date().toISOString().slice(0, 10),
+        startDate: new Date().toISOString().slice(0, 10),
         status: 'Active', mobile: '', address: ''
       });
     }
@@ -149,9 +153,9 @@ export default function PatientsPage() {
   const handleExportCSV = () => {
     if (filteredPatients.length === 0) return;
     const esc = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
-    let csv = '"Case No","Name","Age","Gender","Condition","History","Referred By","Start Date","Status","Mobile","Address"\n';
+    let csv = '"Case No","Name","Age","Gender","Condition","History","Start Date","Status","Mobile","Address"\n';
     filteredPatients.forEach(p => {
-      csv += [p.caseNo, p.name, p.age, p.gender, p.condition, p.history, p.referredBy, p.startDate, p.status, p.mobile, p.address].map(esc).join(',') + '\n';
+      csv += [p.caseNo, p.name, p.age, p.gender, p.condition, p.history, p.startDate, p.status, p.mobile, p.address].map(esc).join(',') + '\n';
     });
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
@@ -177,14 +181,6 @@ export default function PatientsPage() {
             Patient directory
           </h1>
           <p className="text-sm text-secondary mt-1 m-0">Manage patient records, log treatment sessions, and track rehabilitation progress</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button onClick={handleExportCSV} className="h-9 px-3.5 bg-raised hover:bg-border text-foreground border border-border text-xs font-medium rounded-lg inline-flex items-center gap-1.5 transition-colors duration-150">
-            <Download className="w-4 h-4 text-primary" strokeWidth={1.5} /> Export CSV
-          </button>
-          <button onClick={() => handleOpenModal()} className="h-9 px-4 bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-lg inline-flex items-center gap-1.5 transition-colors duration-150 active:scale-[0.98]">
-            <Plus className="w-4 h-4" strokeWidth={1.5} /> New patient
-          </button>
         </div>
       </div>
 
@@ -244,88 +240,59 @@ export default function PatientsPage() {
               <table className="w-full text-left text-sm border-collapse">
                 <thead>
                   <tr className="bg-background border-b border-border text-muted text-xs font-medium">
-                    <th className="py-3 px-4">Case no</th><th className="py-3 px-4">Patient</th><th className="py-3 px-4">Age / Sex</th>
-                    <th className="py-3 px-4">Condition</th><th className="py-3 px-4">Sessions</th><th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
+                    <th className="py-3 px-4">Case no</th>
+                    <th className="py-3 px-4">Patient</th>
+                    <th className="py-3 px-4">Age / Sex</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 w-10"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {paginatedPatients.map((p) => {
-                    const count = sessions.filter(s => s.patientId === p.id).length;
-                    return (
-                      <tr key={p.id} className="hover:bg-background/60 transition-colors duration-150">
-                        <td className="py-3 px-4 font-mono text-xs font-medium text-secondary tabular-nums">{p.caseNo}</td>
-                        <td className="py-3 px-4">
-                          <Link href={`/dashboard/patients/${p.id}`} className="font-medium text-primary hover:underline block">{p.name}</Link>
-                          <div className="text-xs text-muted font-mono tabular-nums">{p.mobile}</div>
-                        </td>
-                        <td className="py-3 px-4 text-secondary tabular-nums">{p.age} / {p.gender}</td>
-                        <td className="py-3 px-4 font-medium text-foreground">{p.condition}</td>
-                        <td className="py-3 px-4">
-                          <span className="bg-primary/10 text-primary font-medium px-2 py-0.5 rounded-md text-xs tabular-nums">{count} {count === 1 ? 'session' : 'sessions'}</span>
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${p.status === 'Active' ? 'bg-primary/10 text-primary' : 'bg-raised text-secondary'}`}>{p.status}</span>
-                        </td>
-                        <td className="py-3 px-4 text-right space-x-1">
-                          <button onClick={() => handleOpenSessionModal(p)} className="px-2.5 py-1 bg-primary/10 hover:bg-primary/15 text-primary rounded-lg text-xs font-medium inline-flex items-center gap-1 transition-colors duration-150">
-                            <CalendarCheck className="w-3.5 h-3.5" strokeWidth={1.5} /> Log
-                          </button>
-                          <Link href={`/dashboard/patients/${p.id}`} className="px-2.5 py-1 bg-raised hover:bg-border text-foreground border border-border rounded-lg text-xs font-medium inline-flex items-center gap-1 no-underline transition-colors duration-150">
-                            <FileText className="w-3.5 h-3.5" strokeWidth={1.5} /> View
-                          </Link>
-                          <button onClick={() => handleOpenModal(p)} className="px-2.5 py-1 bg-raised hover:bg-border text-foreground border border-border rounded-lg text-xs font-medium inline-flex items-center gap-1 transition-colors duration-150">
-                            <Edit3 className="w-3.5 h-3.5" strokeWidth={1.5} /> Edit
-                          </button>
-                          <button onClick={() => handleDeletePatient(p.id)} className="p-1.5 bg-raised hover:bg-red-50 text-muted hover:text-red-700 border border-border rounded-lg text-xs font-medium inline-flex items-center transition-colors duration-150" aria-label="Delete patient">
-                            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {paginatedPatients.map((p) => (
+                    <tr
+                      key={p.id}
+                      onClick={() => router.push(`${basePath}/patients/${p.id}`)}
+                      className="hover:bg-background/60 cursor-pointer transition-colors duration-150 group"
+                    >
+                      <td className="py-3.5 px-4 font-mono text-xs font-medium text-secondary tabular-nums">{p.caseNo}</td>
+                      <td className="py-3.5 px-4">
+                        <span className="font-medium text-foreground group-hover:text-primary transition-colors duration-150 block">{p.name}</span>
+                        <div className="text-xs text-muted font-mono tabular-nums">{p.mobile}</div>
+                      </td>
+                      <td className="py-3.5 px-4 text-secondary tabular-nums">{p.age} / {p.gender}</td>
+                      <td className="py-3.5 px-4">
+                        <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${p.status === 'Active' ? 'bg-primary/10 text-primary' : 'bg-raised text-secondary'}`}>{p.status}</span>
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        <ChevronRight className="w-4 h-4 text-muted group-hover:text-primary inline-block transition-colors duration-150" strokeWidth={1.5} />
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
 
             {/* Mobile Cards */}
             <div className="md:hidden divide-y divide-border">
-              {paginatedPatients.map((p) => {
-                const count = sessions.filter(s => s.patientId === p.id).length;
-                return (
-                  <div key={p.id} className="p-4 space-y-3">
-                    <div className="flex items-center justify-between text-xs text-muted pb-2 border-b border-border">
-                      <span className="flex items-center gap-1.5 font-mono tabular-nums"><Calendar className="w-3.5 h-3.5" strokeWidth={1.5} /> {p.startDate || '-'}</span>
-                      <span className="font-mono text-primary font-medium bg-primary/10 px-2 py-0.5 rounded-md text-xs tabular-nums">{count} {count === 1 ? 'session' : 'sessions'}</span>
+              {paginatedPatients.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`${basePath}/patients/${p.id}`}
+                  className="p-4 flex items-center justify-between gap-3 hover:bg-background/60 transition-colors duration-150 no-underline"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-mono font-medium text-primary tabular-nums">{p.caseNo}</span>
+                      <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${p.status === 'Active' ? 'bg-primary/10 text-primary' : 'bg-raised text-secondary'}`}>{p.status}</span>
                     </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-xs font-mono font-medium text-primary block mb-0.5 tabular-nums">{p.caseNo}</span>
-                        <Link href={`/dashboard/patients/${p.id}`} className="text-sm font-medium text-foreground hover:text-primary transition-colors duration-150 block no-underline">{p.name}</Link>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${p.status === 'Active' ? 'bg-primary/10 text-primary' : 'bg-raised text-secondary'}`}>{p.status}</span>
-                        <Link href={`/dashboard/patients/${p.id}`} className="text-muted hover:text-foreground p-0.5">
-                          <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
-                        </Link>
-                      </div>
-                    </div>
-                    <div className="bg-background rounded-lg p-3 border border-border text-xs space-y-1.5">
-                      <div className="flex justify-between"><span className="text-muted">Condition</span><span className="font-medium text-foreground text-right">{p.condition}</span></div>
-                      <div className="flex justify-between"><span className="text-muted">Age / Sex</span><span className="font-medium text-secondary tabular-nums">{p.age} yrs / {p.gender}</span></div>
-                      <div className="flex justify-between"><span className="text-muted">Contact</span><span className="font-mono font-medium text-foreground tabular-nums">{p.mobile || '-'}</span></div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 pt-1">
-                      <button onClick={() => handleOpenSessionModal(p)} className="h-9 bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-lg text-center transition-colors duration-150 inline-flex items-center justify-center gap-1.5">
-                        <CalendarCheck className="w-3.5 h-3.5" strokeWidth={1.5} /> Log session
-                      </button>
-                      <Link href={`/dashboard/patients/${p.id}`} className="h-9 bg-raised hover:bg-border text-foreground border border-border text-xs font-medium rounded-lg text-center transition-colors duration-150 inline-flex items-center justify-center gap-1.5 no-underline">
-                        <FileText className="w-3.5 h-3.5" strokeWidth={1.5} /> Progression
-                      </Link>
+                    <div className="text-sm font-medium text-foreground truncate">{p.name}</div>
+                    <div className="text-xs text-muted tabular-nums">
+                      {p.age} yrs / {p.gender}{p.mobile ? ` · ${p.mobile}` : ''}
                     </div>
                   </div>
-                );
-              })}
+                  <ChevronRight className="w-4 h-4 text-muted shrink-0" strokeWidth={1.5} />
+                </Link>
+              ))}
             </div>
 
             {/* Pagination */}
@@ -378,10 +345,7 @@ export default function PatientsPage() {
               </div>
               <div><label className="block font-medium text-secondary mb-1">Condition / Diagnosis</label><input type="text" placeholder="e.g. Lumbar Spondylosis" value={formData.condition} onChange={(e) => setFormData({ ...formData, condition: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary" required /></div>
               <div><label className="block font-medium text-secondary mb-1">Medical & treatment history</label><textarea rows="3" placeholder="Clinical history, onset, past surgeries..." value={formData.history} onChange={(e) => setFormData({ ...formData, history: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary" /></div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><label className="block font-medium text-secondary mb-1">Referred by</label><input type="text" placeholder="Doctor name or Direct" value={formData.referredBy} onChange={(e) => setFormData({ ...formData, referredBy: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary" /></div>
-                <div><label className="block font-medium text-secondary mb-1">Mobile number</label><input type="text" placeholder="+91 98230 11223" value={formData.mobile} onChange={(e) => setFormData({ ...formData, mobile: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground tabular-nums focus:outline-none focus:border-primary" /></div>
-              </div>
+              <div><label className="block font-medium text-secondary mb-1">Mobile number</label><input type="text" placeholder="+91 98230 11223" value={formData.mobile} onChange={(e) => setFormData({ ...formData, mobile: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground tabular-nums focus:outline-none focus:border-primary" /></div>
               <div><label className="block font-medium text-secondary mb-1">Address</label><input type="text" placeholder="City / Area" value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary" /></div>
               <div className="flex gap-2 pt-2">
                 <button type="button" onClick={() => setModalOpen(false)} className="w-1/2 h-9 bg-raised hover:bg-border border border-border font-medium text-foreground rounded-lg transition-colors duration-150">Cancel</button>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { getLocalDB, saveLocalDB, generateId, numberToWords } from '@/lib/db';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -12,7 +12,7 @@ import {
   Trash2
 } from 'lucide-react';
 
-export default function CreateReceiptPage() {
+function CreateReceiptContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialPatientId = searchParams.get('patientId');
@@ -32,7 +32,7 @@ export default function CreateReceiptPage() {
     date: new Date().toISOString().slice(0, 10),
     docName: "Dr. Shantanu Waidande (PT)",
     docQual: "B.P.Th, Msc Sport Medicine (UK)",
-    docReg: "PT-2024/8912",
+    docReg: "2026/09/PT/015830",
     patientId: "",
     patName: "",
     age: "",
@@ -55,7 +55,7 @@ export default function CreateReceiptPage() {
       docDetails = {
         docName: t.name || form.docName,
         docQual: t.qualification || form.docQual,
-        docReg: t.regNo || form.docReg
+        docReg: (t.regNo && t.regNo !== 'PT-2024/8912') ? t.regNo : form.docReg
       };
     }
 
@@ -408,7 +408,7 @@ export default function CreateReceiptPage() {
         {/* Right: Live A5 Printable Paper Preview — Responsive Scroll Container */}
         <div className="lg:col-span-7 overflow-x-auto w-full flex justify-center bg-raised/60 p-3 sm:p-6 rounded-xl border border-border print:p-0 print:bg-white print:border-none print:shadow-none">
 
-          <div className="w-full max-w-[210mm] min-h-[148mm] bg-white p-6 sm:p-8 text-black shadow-sm rounded-sm font-sans flex flex-col justify-between border border-border print:shadow-none print:border-none print:w-full print:h-auto">
+          <div className="w-full max-w-[210mm] min-h-[148mm] bg-white p-6 sm:p-8 text-black shadow-sm rounded-sm font-sans flex flex-col justify-between border border-border print:shadow-none print:border-none print:w-full print:min-h-[94vh] print:p-6">
 
             {/* Receipt Header */}
             <div>
@@ -490,5 +490,13 @@ export default function CreateReceiptPage() {
       </div>
 
     </div>
+  );
+}
+
+export default function CreateReceiptPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-sm text-muted">Loading receipt creator...</div>}>
+      <CreateReceiptContent />
+    </Suspense>
   );
 }

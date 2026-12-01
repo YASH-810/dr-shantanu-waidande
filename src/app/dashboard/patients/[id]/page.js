@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getLocalDB, saveLocalDB, generateId } from '@/lib/db';
 import { SkeletonPatientDetail } from '@/components/SkeletonLoader';
@@ -13,6 +13,8 @@ import {
 export default function PatientDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const pathname = usePathname();
+  const basePath = pathname?.startsWith('/demo') ? '/demo' : '/dashboard';
   const patientId = params?.id;
 
   const [patient, setPatient] = useState(null);
@@ -22,10 +24,11 @@ export default function PatientDetailPage() {
   const [pageSize, setPageSize] = useState(5);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [sessionModalOpen, setSessionModalOpen] = useState(false);
+  const [selectedSession, setSelectedSession] = useState(null);
 
   const [patientForm, setPatientForm] = useState({
     caseNo: '', name: '', age: '', gender: 'M', condition: '', history: '',
-    referredBy: '', startDate: '', status: 'Active', mobile: '', address: ''
+    startDate: '', status: 'Active', mobile: '', address: ''
   });
 
   const [sessionForm, setSessionForm] = useState({
@@ -42,7 +45,7 @@ export default function PatientDetailPage() {
         setPatientForm({
           caseNo: p.caseNo || '', name: p.name || '', age: p.age || '',
           gender: p.gender || 'M', condition: p.condition || '', history: p.history || '',
-          referredBy: p.referredBy || '', startDate: p.startDate || new Date().toISOString().slice(0, 10),
+          startDate: p.startDate || new Date().toISOString().slice(0, 10),
           status: p.status || 'Active', mobile: p.mobile || '', address: p.address || ''
         });
       }
@@ -84,8 +87,21 @@ export default function PatientDetailPage() {
     setSessionModalOpen(false);
     triggerToast('Rehabilitation session logged');
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('local-db-updated'));
-    if (shouldCreateBill) router.push(`/dashboard/receipts/create?patientId=${patientId}&treatment=${encodeURIComponent(sessionForm.treatment)}`);
+    if (shouldCreateBill) router.push(`${basePath}/receipts/create?patientId=${patientId}&treatment=${encodeURIComponent(sessionForm.treatment)}`);
     setSessionForm({ date: new Date().toISOString().slice(0, 10), treatment: '', progressNotes: '', status: 'Unbilled' });
+  };
+
+  const handleToggleStatus = () => {
+    if (!patient) return;
+    const nextStatus = patient.status === 'Active' ? 'Completed' : 'Active';
+    const db = getLocalDB();
+    const updatedPatients = (db.patients || []).map(p =>
+      p.id === patientId ? { ...p, status: nextStatus } : p
+    );
+    saveLocalDB({ ...db, patients: updatedPatients });
+    setPatient(prev => ({ ...prev, status: nextStatus }));
+    setPatientForm(prev => ({ ...prev, status: nextStatus }));
+    triggerToast(`Marked as ${nextStatus}`);
   };
 
   const handleDeleteSession = (sessionId) => {
@@ -104,7 +120,7 @@ export default function PatientDetailPage() {
       <div className="space-y-6">
         <SkeletonPatientDetail />
         <div className="text-center pt-4">
-          <Link href="/dashboard/patients" className="text-xs text-primary font-medium hover:underline inline-flex items-center gap-1">
+          <Link href={`${basePath}/patients`} className="text-xs text-primary font-medium hover:underline inline-flex items-center gap-1">
             <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Return to patient directory
           </Link>
         </div>
@@ -128,11 +144,36 @@ export default function PatientDetailPage() {
         {/* Left: Patient Info */}
         <div className="lg:col-span-4 bg-surface p-5 rounded-xl border border-border space-y-4 text-xs">
 
-          <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3 gap-2">
             <h3 className="font-medium text-foreground text-sm flex items-center gap-1.5">
               <User className="w-4 h-4 text-primary" strokeWidth={1.5} /> Patient overview
             </h3>
-            <button onClick={() => setEditModalOpen(true)} className="text-primary font-medium hover:underline text-xs">Edit</button>
+            <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={patient.status === 'Active'}
+                onClick={handleToggleStatus}
+                className="inline-flex items-center gap-1.5 cursor-pointer focus:outline-none"
+                title="Toggle Active / Completed"
+              >
+                <span
+                  className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150 ${
+                    patient.status === 'Active' ? 'bg-primary' : 'bg-border'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-3.5 w-3.5 rounded-full bg-white transition-transform duration-150 ${
+                      patient.status === 'Active' ? 'translate-x-4.5' : 'translate-x-1'
+                    }`}
+                  />
+                </span>
+                <span className={`text-xs font-medium ${patient.status === 'Active' ? 'text-primary' : 'text-muted'}`}>
+                  {patient.status}
+                </span>
+              </button>
+              <button onClick={() => setEditModalOpen(true)} className="text-primary font-medium hover:underline text-xs">Edit</button>
+            </div>
           </div>
 
           <div className="space-y-3 text-secondary">
@@ -141,15 +182,9 @@ export default function PatientDetailPage() {
               <p className="font-normal text-foreground text-base mt-0.5 font-serif">{patient.condition}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
-              <div>
-                <span className="text-xs font-medium text-muted block">Age & gender</span>
-                <p className="font-medium text-foreground tabular-nums">{patient.age} yrs / {patient.gender === 'M' ? 'Male' : patient.gender === 'F' ? 'Female' : 'Other'}</p>
-              </div>
-              <div>
-                <span className="text-xs font-medium text-muted block">Referred by</span>
-                <p className="font-medium text-foreground truncate">{patient.referredBy || 'Direct'}</p>
-              </div>
+            <div className="pt-2 border-t border-border">
+              <span className="text-xs font-medium text-muted block">Age & gender</span>
+              <p className="font-medium text-foreground tabular-nums">{patient.age} yrs / {patient.gender === 'M' ? 'Male' : patient.gender === 'F' ? 'Female' : 'Other'}</p>
             </div>
 
             <div className="pt-2 border-t border-border">
@@ -205,37 +240,38 @@ export default function PatientDetailPage() {
 
                 return (
                   <div className="space-y-3">
-                    {paginatedSessions.map((s) => (
-                      <div key={s.id} className="p-4 bg-surface border border-border rounded-xl space-y-2.5 hover:border-primary/30 transition-colors duration-150">
-
-                        <div className="flex items-center justify-between border-b border-border pb-2">
-                          <span className="font-mono font-medium text-foreground text-xs tabular-nums">{s.date}</span>
-                          <div className="flex items-center gap-2">
-                            <Link
-                              href={`/dashboard/receipts/create?patientId=${patient.id}&treatment=${encodeURIComponent(s.treatment || '')}`}
-                              className="px-2.5 py-1 bg-primary hover:bg-primary-hover text-white rounded-lg text-xs font-medium inline-flex items-center gap-1 no-underline transition-colors duration-150"
-                            >
-                              <Receipt className="w-3.5 h-3.5" strokeWidth={1.5} /> Create bill
-                            </Link>
-                            <button onClick={() => handleDeleteSession(s.id)} className="text-muted hover:text-red-700 p-1 transition-colors duration-150" aria-label="Delete session">
-                              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div>
-                          <span className="text-xs font-medium text-muted">Treatment & modalities</span>
-                          <p className="font-medium text-foreground text-xs mt-0.5">{s.treatment}</p>
-                        </div>
-
-                        {s.progressNotes && (
-                          <div className="bg-primary/5 p-3 rounded-lg border border-primary/15 text-xs space-y-1">
-                            <span className="font-medium text-foreground block text-xs">Rehabilitation notes</span>
-                            <p className="text-secondary leading-relaxed">{s.progressNotes}</p>
-                          </div>
-                        )}
+                    <div className="border border-border rounded-xl overflow-hidden">
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm border-collapse">
+                          <thead>
+                            <tr className="bg-background border-b border-border text-muted text-xs font-medium">
+                              <th className="py-3 px-4 whitespace-nowrap">Date</th>
+                              <th className="py-3 px-4">Treatment &amp; modalities</th>
+                              <th className="py-3 px-4 w-10"></th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-border">
+                            {paginatedSessions.map((s) => (
+                              <tr
+                                key={s.id}
+                                onClick={() => setSelectedSession(s)}
+                                className="hover:bg-background/60 cursor-pointer transition-colors duration-150 group"
+                              >
+                                <td className="py-3.5 px-4 font-mono text-xs font-medium text-secondary tabular-nums whitespace-nowrap">
+                                  {s.date}
+                                </td>
+                                <td className="py-3.5 px-4 font-medium text-foreground group-hover:text-primary transition-colors duration-150">
+                                  {s.treatment}
+                                </td>
+                                <td className="py-3.5 px-4 text-right">
+                                  <ChevronRight className="w-4 h-4 text-muted group-hover:text-primary inline-block transition-colors duration-150" strokeWidth={1.5} />
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
                       </div>
-                    ))}
+                    </div>
 
                     {/* Pagination */}
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-border text-xs bg-background p-3 rounded-xl">
@@ -317,6 +353,58 @@ export default function PatientDetailPage() {
         </div>
       )}
 
+      {/* Session Detail Modal */}
+      {selectedSession && (
+        <div className="fixed inset-0 z-50 bg-foreground/50 flex items-center justify-center p-4" onClick={() => setSelectedSession(null)}>
+          <div className="bg-surface w-full max-w-lg rounded-xl p-5 space-y-4 border border-border" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <div>
+                <h3 className="text-base font-medium text-foreground">Session details</h3>
+                <p className="text-xs font-mono text-muted tabular-nums mt-0.5">{selectedSession.date}</p>
+              </div>
+              <button onClick={() => setSelectedSession(null)} className="text-muted hover:text-foreground transition-colors duration-150" aria-label="Close">
+                <X className="w-5 h-5" strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <span className="font-medium text-muted block">Treatment &amp; modalities</span>
+                <p className="font-medium text-foreground text-sm mt-1">{selectedSession.treatment}</p>
+              </div>
+
+              <div className="pt-2 border-t border-border">
+                <span className="font-medium text-muted block">Rehabilitation notes</span>
+                <p className="text-secondary leading-relaxed bg-background p-3 rounded-lg border border-border mt-1">
+                  {selectedSession.progressNotes || 'No rehabilitation notes recorded for this session.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-3 border-t border-border">
+              <button
+                type="button"
+                onClick={() => {
+                  const idToDelete = selectedSession.id;
+                  setSelectedSession(null);
+                  handleDeleteSession(idToDelete);
+                }}
+                className="h-9 px-3 bg-raised hover:bg-red-50 text-muted hover:text-red-700 border border-border rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors duration-150"
+              >
+                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Delete
+              </button>
+
+              <Link
+                href={`${basePath}/receipts/create?patientId=${patient.id}&treatment=${encodeURIComponent(selectedSession.treatment || '')}`}
+                className="h-9 px-4 bg-primary hover:bg-primary-hover text-white rounded-lg text-xs font-medium inline-flex items-center gap-1.5 no-underline transition-colors duration-150"
+              >
+                <Receipt className="w-3.5 h-3.5" strokeWidth={1.5} /> Create bill
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Edit Patient Modal */}
       {editModalOpen && (
         <div className="fixed inset-0 z-50 bg-foreground/50 flex items-center justify-center p-4">
@@ -337,10 +425,7 @@ export default function PatientDetailPage() {
               </div>
               <div><label className="block font-medium text-secondary mb-1">Condition</label><input type="text" value={patientForm.condition} onChange={(e) => setPatientForm({ ...patientForm, condition: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary" required /></div>
               <div><label className="block font-medium text-secondary mb-1">Medical history</label><textarea rows="3" value={patientForm.history} onChange={(e) => setPatientForm({ ...patientForm, history: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary" /></div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><label className="block font-medium text-secondary mb-1">Referred by</label><input type="text" value={patientForm.referredBy} onChange={(e) => setPatientForm({ ...patientForm, referredBy: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary" /></div>
-                <div><label className="block font-medium text-secondary mb-1">Mobile</label><input type="text" value={patientForm.mobile} onChange={(e) => setPatientForm({ ...patientForm, mobile: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground tabular-nums focus:outline-none focus:border-primary" /></div>
-              </div>
+              <div><label className="block font-medium text-secondary mb-1">Mobile</label><input type="text" value={patientForm.mobile} onChange={(e) => setPatientForm({ ...patientForm, mobile: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground tabular-nums focus:outline-none focus:border-primary" /></div>
               <div><label className="block font-medium text-secondary mb-1">Address</label><input type="text" value={patientForm.address} onChange={(e) => setPatientForm({ ...patientForm, address: e.target.value })} className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary" /></div>
               <div className="flex gap-2 pt-2">
                 <button type="button" onClick={() => setEditModalOpen(false)} className="w-1/2 h-9 bg-raised hover:bg-border border border-border font-medium text-foreground rounded-lg transition-colors duration-150">Cancel</button>

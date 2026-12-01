@@ -1,7 +1,22 @@
 "use client";
 
-// Client-side Database Helper using Firestore + Local Storage Sync
+import {
+  collection,
+  doc,
+  onSnapshot,
+  writeBatch
+} from 'firebase/firestore';
+import { auth, db, isFirebaseConfigured } from './firebase';
+
+// Client-side Database Helper using Cloud Firestore + Local Storage Cache
 const STORAGE_KEY = 'physioclinic_db_v1';
+const DEMO_STORAGE_KEY = 'physioclinic_demo_db_v1';
+const COLLECTIONS = ['patients', 'sessions', 'receipts', 'therapists'];
+
+const isDemoRoute = () =>
+  typeof window !== 'undefined' && window.location.pathname.startsWith('/demo');
+
+let activeUid = null;
 
 const defaultSeedData = {
   patients: [
@@ -13,7 +28,6 @@ const defaultSeedData = {
       gender: "M",
       condition: "Lumbar Spondylosis",
       history: "Lower back pain radiating to left leg for 3 months. No previous surgery.",
-      referredBy: "Dr. K. Mehta (Ortho)",
       startDate: "2024-08-01",
       status: "Active",
       mobile: "+91 98230 11223",
@@ -28,7 +42,6 @@ const defaultSeedData = {
       gender: "F",
       condition: "Frozen Shoulder (R)",
       history: "Restricted abduction & external rotation following minor fall 6 weeks ago.",
-      referredBy: "Self / Direct Walk-in",
       startDate: "2024-08-05",
       status: "Active",
       mobile: "+91 97654 44321",
@@ -43,7 +56,6 @@ const defaultSeedData = {
       gender: "M",
       condition: "Post ACL Reconstruction Rehab",
       history: "Right knee ACL reconstruction 4 weeks post-op. Quadriceps lag present.",
-      referredBy: "Dr. V. Joshi",
       startDate: "2024-07-15",
       status: "Completed",
       mobile: "+91 99211 55667",
@@ -98,38 +110,6 @@ const defaultSeedData = {
       createdAt: "2024-08-08T12:00:00.000Z"
     }
   ],
-  income: [
-    {
-      id: "i_301",
-      patientId: "p_101",
-      date: "2024-08-03",
-      serialNo: "RCPT-20240803-001",
-      receiptNo: "RCPT-20240803-001",
-      amount: 1200,
-      units: "2 Sessions",
-      mode: "Online",
-      status: "Completed",
-      type: "Direct",
-      note: "IFT & Lumbar traction initial package",
-      sessionIds: ["s_201", "s_202"],
-      createdAt: "2024-08-03T11:00:00.000Z"
-    },
-    {
-      id: "i_302",
-      patientId: "p_102",
-      date: "2024-08-05",
-      serialNo: "RCPT-20240805-002",
-      receiptNo: "RCPT-20240805-002",
-      amount: 600,
-      units: "1 Session",
-      mode: "Cash",
-      status: "Completed",
-      type: "Direct",
-      note: "Shoulder mob & exercise assessment",
-      sessionIds: ["s_204"],
-      createdAt: "2024-08-05T12:30:00.000Z"
-    }
-  ],
   receipts: [
     {
       id: "r_401",
@@ -138,7 +118,7 @@ const defaultSeedData = {
       therapistId: "doc_1",
       therapistName: "Dr. Shantanu Waidande (PT)",
       therapistQual: "B.P.Th, Msc Sport Medicine (UK)",
-      therapistRegNo: "PT-2024/8912",
+      therapistRegNo: "2026/09/PT/015830",
       patientId: "p_101",
       patientName: "Rajesh Sharma",
       patientAge: "45",
@@ -158,30 +138,154 @@ const defaultSeedData = {
       id: "doc_1",
       name: "Dr. Shantanu Waidande (PT)",
       qualification: "B.P.Th, Msc Sport Medicine (UK)",
-      regNo: "PT-2024/8912"
+      regNo: "2026/09/PT/015830"
     }
   ]
 };
 
+const emptyData = {
+  patients: [],
+  sessions: [],
+  receipts: [],
+  therapists: defaultSeedData.therapists
+};
+
+function stripUndefined(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+async function syncDiffToFirestore(uid, prevData, nextData) {
+  if (!uid || !isFirebaseConfigured) return;
+  try {
+    const batch = writeBatch(db);
+    let opCount = 0;
+
+    for (const colName of COLLECTIONS) {
+      const prevList = prevData?.[colName] || [];
+      const nextList = nextData?.[colName] || [];
+
+      const prevMap = new Map(prevList.map(item => [item.id, item]));
+      const nextMap = new Map(nextList.map(item => [item.id, item]));
+
+      for (const item of nextList) {
+        if (!item?.id) continue;
+        const prevItem = prevMap.get(item.id);
+        if (!prevItem || JSON.stringify(prevItem) !== JSON.stringify(item)) {
+          const ref = doc(db, 'clinics', uid, colName, item.id);
+          batch.set(ref, stripUndefined(item));
+          opCount++;
+        }
+      }
+
+      for (const oldItem of prevList) {
+        if (!oldItem?.id) continue;
+        if (!nextMap.has(oldItem.id)) {
+          const ref = doc(db, 'clinics', uid, colName, oldItem.id);
+          batch.delete(ref);
+          opCount++;
+        }
+      }
+    }
+
+    if (opCount > 0) {
+      await batch.commit();
+    }
+  } catch (err) {
+    console.error("Firestore sync write error:", err);
+  }
+}
+
+export function subscribeClinicFirestore(uid) {
+  if (typeof window === 'undefined' || !uid || !isFirebaseConfigured) {
+    return () => {};
+  }
+
+  activeUid = uid;
+  const state = {
+    patients: [],
+    sessions: [],
+    receipts: [],
+    therapists: []
+  };
+  const loadedCols = new Set();
+  let seededInitialTherapist = false;
+
+  const unsubs = COLLECTIONS.map((colName) => {
+    const colRef = collection(db, 'clinics', uid, colName);
+    return onSnapshot(
+      colRef,
+      async (snapshot) => {
+        state[colName] = snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
+        loadedCols.add(colName);
+
+        // Once all collections have loaded, seed the therapist profile if brand-new account
+        if (loadedCols.size === COLLECTIONS.length && !seededInitialTherapist) {
+          const totalDocs = COLLECTIONS.reduce((sum, c) => sum + state[c].length, 0);
+          if (totalDocs === 0) {
+            seededInitialTherapist = true;
+            const batch = writeBatch(db);
+            for (const t of defaultSeedData.therapists) {
+              batch.set(doc(db, 'clinics', uid, 'therapists', t.id), t);
+            }
+            try {
+              await batch.commit();
+            } catch (e) {
+              console.error("Firestore initial therapist seed error:", e);
+            }
+            return;
+          }
+          seededInitialTherapist = true;
+        }
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          window.dispatchEvent(new Event('local-db-updated'));
+        } catch (e) {
+          console.error("Local cache update error:", e);
+        }
+      },
+      (err) => {
+        console.error(`Firestore listener error (${colName}):`, err);
+      }
+    );
+  });
+
+  return () => {
+    activeUid = null;
+    unsubs.forEach(unsub => unsub());
+  };
+}
+
 export function getLocalDB() {
   if (typeof window === 'undefined') return defaultSeedData;
+  const demo = isDemoRoute();
+  const key = demo ? DEMO_STORAGE_KEY : STORAGE_KEY;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultSeedData));
-      return defaultSeedData;
+      const initial = demo ? defaultSeedData : emptyData;
+      localStorage.setItem(key, JSON.stringify(initial));
+      return initial;
     }
     return JSON.parse(raw);
   } catch (e) {
     console.error("Local DB read error:", e);
-    return defaultSeedData;
+    return demo ? defaultSeedData : emptyData;
   }
 }
 
 export function saveLocalDB(data) {
   if (typeof window === 'undefined') return;
+  const demo = isDemoRoute();
+  const key = demo ? DEMO_STORAGE_KEY : STORAGE_KEY;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const prevData = getLocalDB();
+    localStorage.setItem(key, JSON.stringify(data));
+    window.dispatchEvent(new Event('local-db-updated'));
+
+    if (!demo && activeUid && isFirebaseConfigured && auth.currentUser?.uid === activeUid) {
+      syncDiffToFirestore(activeUid, prevData, data);
+    }
   } catch (e) {
     console.error("Local DB save error:", e);
   }

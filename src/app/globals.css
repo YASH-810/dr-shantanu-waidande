@@ -54,6 +54,9 @@ h1, h2 {
 .text-primary-light { color: #e8f3f3; }
 
 @media print {
+  @page {
+    margin: 10mm;
+  }
   body {
     background: #ffffff !important;
     padding: 0 !important;

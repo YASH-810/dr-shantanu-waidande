@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 export default function SessionsPage() {
   const router = useRouter();
+  const pathname = usePathname();
+  const basePath = pathname?.startsWith('/demo') ? '/demo' : '/dashboard';
 
   useEffect(() => {
-    router.replace('/dashboard/patients');
-  }, [router]);
+    router.replace(`${basePath}/patients`);
+  }, [router, basePath]);
 
   return (
     <div className="p-12 text-center text-muted text-xs font-medium space-y-2">

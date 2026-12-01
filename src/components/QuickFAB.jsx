@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { getLocalDB, saveLocalDB, generateId } from '@/lib/db';
 import {
   Plus,
@@ -14,6 +14,8 @@ import {
 
 export default function QuickFAB() {
   const router = useRouter();
+  const pathname = usePathname();
+  const basePath = pathname?.startsWith('/demo') ? '/demo' : '/dashboard';
   const [isOpen, setIsOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
@@ -26,7 +28,6 @@ export default function QuickFAB() {
     gender: 'M',
     condition: '',
     history: '',
-    referredBy: '',
     startDate: new Date().toISOString().slice(0, 10),
     status: 'Active',
     mobile: '',
@@ -50,7 +51,6 @@ export default function QuickFAB() {
       gender: 'M',
       condition: '',
       history: '',
-      referredBy: '',
       startDate: new Date().toISOString().slice(0, 10),
       status: 'Active',
       mobile: '',
@@ -81,7 +81,7 @@ export default function QuickFAB() {
     setModalOpen(false);
 
     if (createReceiptAfter) {
-      router.push(`/dashboard/receipts/create?patientId=${newId}`);
+      router.push(`${basePath}/receipts/create?patientId=${newId}`);
     } else {
       triggerToast(`Patient "${formData.name}" registered successfully!`);
     }
@@ -89,7 +89,7 @@ export default function QuickFAB() {
 
   const handleAddReceipt = () => {
     setIsOpen(false);
-    router.push('/dashboard/receipts/create');
+    router.push(`${basePath}/receipts/create`);
   };
 
   return (
@@ -274,27 +274,15 @@ export default function QuickFAB() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-medium text-secondary mb-1">Mobile number</label>
-                  <input
-                    type="text"
-                    placeholder="+91 98230 11223"
-                    value={formData.mobile}
-                    onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
-                    className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground tabular-nums focus:outline-none focus:border-primary"
-                  />
-                </div>
-                <div>
-                  <label className="block font-medium text-secondary mb-1">Referred by</label>
-                  <input
-                    type="text"
-                    placeholder="Doctor or Direct"
-                    value={formData.referredBy}
-                    onChange={(e) => setFormData({ ...formData, referredBy: e.target.value })}
-                    className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
-                  />
-                </div>
+              <div>
+                <label className="block font-medium text-secondary mb-1">Mobile number</label>
+                <input
+                  type="text"
+                  placeholder="+91 98230 11223"
+                  value={formData.mobile}
+                  onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
+                  className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground tabular-nums focus:outline-none focus:border-primary"
+                />
               </div>
 
               <div>
