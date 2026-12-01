@@ -180,7 +180,7 @@ function CreateReceiptContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 print:space-y-0">
 
       {/* Toast Notification */}
       {toast && (
@@ -226,7 +226,7 @@ function CreateReceiptContent() {
       </div>
 
       {/* Main Grid: Form Inputs (Left) vs Live A5 Paper (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print:block">
 
         {/* Left: Input Form Controls */}
         <div className="lg:col-span-5 bg-surface p-5 rounded-xl border border-border space-y-4 text-xs print:hidden">
@@ -416,7 +416,7 @@ function CreateReceiptContent() {
         {/* Right: Live A5 Printable Paper Preview — Responsive Scroll Container */}
         <div className="lg:col-span-7 overflow-x-auto w-full flex justify-center bg-raised/60 p-3 sm:p-6 rounded-xl border border-border print:p-0 print:bg-white print:border-none print:shadow-none">
 
-          <div className="w-full max-w-[210mm] min-h-[148mm] bg-white p-6 sm:p-8 text-black shadow-sm rounded-sm font-sans flex flex-col justify-between border border-border print:shadow-none print:border-none print:w-full print:min-h-[94vh] print:p-6">
+          <div className="w-full max-w-[210mm] min-h-[148mm] bg-white p-6 sm:p-8 text-black shadow-sm rounded-sm font-sans flex flex-col justify-between border border-border print:shadow-none print:border-none print:w-full print:min-h-0 print:h-[265mm] print:max-h-[265mm] print:overflow-hidden print:p-6">
 
             {/* Receipt Header */}
             <div>

@@ -336,7 +336,7 @@ export default function ReceiptsDirectoryPage() {
 
       {/* Print-only A5 Receipt Layout */}
       {selectedReceipt && (
-        <div className="hidden print:flex w-full min-h-[94vh] bg-white p-6 text-black font-sans flex-col justify-between">
+        <div className="hidden print:flex w-full h-[265mm] max-h-[265mm] overflow-hidden bg-white p-6 text-black font-sans flex-col justify-between">
           <div>
             <div className="flex justify-between items-start border-b-2 border-black pb-4">
               <div>
