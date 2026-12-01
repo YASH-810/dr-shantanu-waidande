@@ -46,7 +46,7 @@ const Hero = () => {
         <div className="max-w-lg">
           <div className="inline-flex items-center gap-2.5 text-secondary text-xs tracking-[0.01em] mb-3 md:mb-4 leading-snug">
             <span className="w-5 md:w-6 h-px bg-muted shrink-0" />
-            <span>Dr. Shantanu Waidande (PT) · B.P.Th, Msc Sport Medicine (UK)</span>
+            <span>Dr. Shantanu Waidande (PT)</span>
           </div>
 
           <h1 className="m-0 text-[2.25rem] sm:text-5xl md:text-6xl font-serif font-normal text-foreground leading-[1.06] tracking-[-0.025em]">

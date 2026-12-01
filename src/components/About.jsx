@@ -6,22 +6,17 @@ const qualifications = [
   {
     icon: GraduationCap,
     title: 'B.P.Th – Bachelor of Physiotherapy',
-    sub: 'Rajiv Gandhi University of Health Sciences',
+    sub: 'Maharashtra University of health sciences (MUHS)',
   },
   {
     icon: Award,
     title: 'Msc Sport Medicine (UK)',
-    sub: 'Specialisation in Sports Medicine & Rehabilitation',
+    sub: 'LIVERPOOL HOPE UNIVERSITY',
   },
   {
     icon: ClipboardCheck,
     title: 'Certified Manual Therapist',
-    sub: 'IAPT Registered Practitioner',
-  },
-  {
-    icon: Home,
-    title: 'Home Visit Specialist',
-    sub: 'Serving patients across Mumbai western suburbs',
+    sub: 'OTPT Registered Practitioner',
   },
 ]
 

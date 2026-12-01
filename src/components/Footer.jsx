@@ -48,7 +48,7 @@ const Footer = () => {
           <ul className="list-none m-0 p-0 flex flex-col gap-3 text-sm text-secondary">
             <li className="flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-muted shrink-0 mt-0.5" strokeWidth={1.5} />
-              <span>Mumbai, Maharashtra<br />Serving western suburbs</span>
+              <span>Pune, Maharashtra<br /> Serving entire pune and PCMC area </span> 
             </li>
             <li className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-muted shrink-0" strokeWidth={1.5} />
@@ -61,7 +61,7 @@ const Footer = () => {
             </li>
             <li className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-muted shrink-0" strokeWidth={1.5} />
-              <span>dr.shantanu@example.com</span>
+              <span>shantanuswaidande12@gmail.com</span>
             </li>
           </ul>
         </div>
