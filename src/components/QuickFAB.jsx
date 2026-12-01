@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { getLocalDB, saveLocalDB, generateId } from '@/lib/db';
+import { getLocalDB, saveLocalDB, generateId, getNextCaseNo } from '@/lib/db';
 import {
   Plus,
   X,
@@ -42,8 +42,7 @@ export default function QuickFAB() {
   const handleOpenPatientModal = () => {
     setIsOpen(false);
     const db = getLocalDB();
-    const count = (db.patients || []).length + 1;
-    const nextNo = `PC-2024-${String(count).padStart(3, '0')}`;
+    const nextNo = getNextCaseNo(db.patients || []);
     setFormData({
       caseNo: nextNo,
       name: '',

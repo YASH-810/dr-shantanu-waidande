@@ -295,6 +295,34 @@ export function generateId(prefix = 'id') {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
 }
 
+export function getNextBillNo(receipts = [], dateStr) {
+  const datePart = (dateStr || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
+  const prefix = `RCPT-${datePart}-`;
+  let maxNum = 0;
+  for (const r of receipts || []) {
+    if (typeof r?.billNo === 'string' && r.billNo.startsWith(prefix)) {
+      const seq = parseInt(r.billNo.slice(prefix.length), 10);
+      if (!Number.isNaN(seq) && seq > maxNum) maxNum = seq;
+    }
+  }
+  return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+}
+
+export function getNextCaseNo(patients = []) {
+  const year = new Date().getFullYear();
+  const prefix = `PC-${year}-`;
+  const regex = new RegExp(`^PC-${year}-(\\d+)$`, 'i');
+  let maxNum = 0;
+  for (const p of patients || []) {
+    const match = typeof p?.caseNo === 'string' ? p.caseNo.match(regex) : null;
+    if (match) {
+      const seq = parseInt(match[1], 10);
+      if (!Number.isNaN(seq) && seq > maxNum) maxNum = seq;
+    }
+  }
+  return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+}
+
 export function numberToWords(number) {
   let num = Math.floor(Math.abs(parseFloat(number) || 0));
   if (num === 0) return 'Zero Rupees Only';

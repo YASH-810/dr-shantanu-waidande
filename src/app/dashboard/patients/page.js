@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { getLocalDB, saveLocalDB, generateId } from '@/lib/db';
+import { getLocalDB, saveLocalDB, generateId, getNextCaseNo } from '@/lib/db';
 import {
   Search,
   Plus,
@@ -79,7 +79,7 @@ export default function PatientsPage() {
       });
     } else {
       setEditingPatientId(null);
-      const nextNo = `PC-2024-${String(patients.length + 1).padStart(3, '0')}`;
+      const nextNo = getNextCaseNo(patients);
       setFormData({
         caseNo: nextNo, name: '', age: '', gender: 'M', condition: '', history: '',
         startDate: new Date().toISOString().slice(0, 10),

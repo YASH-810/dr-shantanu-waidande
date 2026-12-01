@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Suspense, useState, useEffect } from 'react';
-import { getLocalDB, saveLocalDB, generateId, numberToWords } from '@/lib/db';
+import { getLocalDB, saveLocalDB, generateId, numberToWords, getNextBillNo } from '@/lib/db';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Printer,
@@ -57,6 +57,7 @@ function CreateReceiptContent() {
       }
 
       setForm(prev => {
+        const nextBill = getNextBillNo(db.receipts || [], prev.date);
         const docDetails = therapist
           ? {
               docName: therapist.name || prev.docName,
@@ -71,6 +72,7 @@ function CreateReceiptContent() {
             return {
               ...prev,
               ...docDetails,
+              billNo: nextBill,
               patientId: selectedP.id,
               patName: selectedP.name,
               age: selectedP.age ? String(selectedP.age) : "",
@@ -81,7 +83,7 @@ function CreateReceiptContent() {
           }
         }
 
-        return Object.keys(docDetails).length > 0 ? { ...prev, ...docDetails } : prev;
+        return { ...prev, ...docDetails, billNo: nextBill };
       });
     };
 
@@ -142,10 +144,10 @@ function CreateReceiptContent() {
   const totalAmountNum = serviceItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
   const wordsAmount = numberToWords(totalAmountNum);
 
-  const handleSaveReceipt = () => {
+  const handleSaveReceipt = (advanceAfter = true) => {
     if (!form.patName) {
       triggerToast('Please enter patient name');
-      return;
+      return false;
     }
 
     const db = getLocalDB();
@@ -172,11 +174,19 @@ function CreateReceiptContent() {
     const updated = [newReceipt, ...(db.receipts || [])];
     saveLocalDB({ ...db, receipts: updated });
     triggerToast('Receipt saved to records');
+    if (advanceAfter) {
+      setForm(prev => ({ ...prev, billNo: getNextBillNo(updated, prev.date) }));
+    }
+    return true;
   };
 
   const handlePrint = () => {
-    handleSaveReceipt();
+    const saved = handleSaveReceipt(false);
     window.print();
+    if (saved) {
+      const db = getLocalDB();
+      setForm(prev => ({ ...prev, billNo: getNextBillNo(db.receipts || [], prev.date) }));
+    }
   };
 
   return (
@@ -210,7 +220,7 @@ function CreateReceiptContent() {
 
         <div className="flex items-center gap-2">
           <button
-            onClick={handleSaveReceipt}
+            onClick={() => handleSaveReceipt(true)}
             className="h-9 px-4 bg-raised hover:bg-border border border-border text-foreground text-xs font-medium rounded-lg inline-flex items-center gap-1.5 transition-colors duration-150"
           >
             <Save className="w-4 h-4 text-primary" strokeWidth={1.5} /> Save receipt
@@ -270,7 +280,17 @@ function CreateReceiptContent() {
               <input
                 type="date"
                 value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
+                onChange={(e) => {
+                  const newDate = e.target.value;
+                  const db = getLocalDB();
+                  setForm(prev => ({
+                    ...prev,
+                    date: newDate,
+                    billNo: /^RCPT-\d{8}-\d+$/.test(prev.billNo)
+                      ? getNextBillNo(db.receipts || [], newDate)
+                      : prev.billNo
+                  }));
+                }}
                 className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground tabular-nums focus:outline-none focus:border-primary"
               />
             </div>
