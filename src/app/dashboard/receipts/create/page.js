@@ -45,44 +45,52 @@ function CreateReceiptContent() {
   });
 
   useEffect(() => {
-    const db = getLocalDB();
-    const allPatients = db.patients || [];
-    setPatients(allPatients);
+    const syncReceiptDefaults = () => {
+      const db = getLocalDB();
+      const allPatients = db.patients || [];
+      setPatients(allPatients);
 
-    let docDetails = {};
-    if (db.therapists && db.therapists.length > 0) {
-      const t = db.therapists[0];
-      docDetails = {
-        docName: t.name || form.docName,
-        docQual: t.qualification || form.docQual,
-        docReg: (t.regNo && t.regNo !== 'PT-2024/8912') ? t.regNo : form.docReg
-      };
-    }
+      const therapist = db.therapists && db.therapists.length > 0 ? db.therapists[0] : null;
 
-    if (initialTreatment) {
-      setServiceItems([{ service: initialTreatment, amount: "500" }]);
-    }
-
-    if (initialPatientId) {
-      const selectedP = allPatients.find(p => p.id === initialPatientId);
-      if (selectedP) {
-        setForm(prev => ({
-          ...prev,
-          ...docDetails,
-          patientId: selectedP.id,
-          patName: selectedP.name,
-          age: selectedP.age ? String(selectedP.age) : "",
-          sex: selectedP.gender === 'F' ? 'Female' : selectedP.gender === 'O' ? 'Other' : 'Male',
-          mobile: selectedP.mobile || "",
-          address: selectedP.address || ""
-        }));
-        return;
+      if (initialTreatment) {
+        setServiceItems([{ service: initialTreatment, amount: "500" }]);
       }
-    }
 
-    if (Object.keys(docDetails).length > 0) {
-      setForm(prev => ({ ...prev, ...docDetails }));
-    }
+      setForm(prev => {
+        const docDetails = therapist
+          ? {
+              docName: therapist.name || prev.docName,
+              docQual: therapist.qualification || prev.docQual,
+              docReg: (therapist.regNo && therapist.regNo !== 'PT-2024/8912') ? therapist.regNo : prev.docReg
+            }
+          : {};
+
+        if (initialPatientId) {
+          const selectedP = allPatients.find(p => p.id === initialPatientId);
+          if (selectedP) {
+            return {
+              ...prev,
+              ...docDetails,
+              patientId: selectedP.id,
+              patName: selectedP.name,
+              age: selectedP.age ? String(selectedP.age) : "",
+              sex: selectedP.gender === 'F' ? 'Female' : selectedP.gender === 'O' ? 'Other' : 'Male',
+              mobile: selectedP.mobile || "",
+              address: selectedP.address || ""
+            };
+          }
+        }
+
+        return Object.keys(docDetails).length > 0 ? { ...prev, ...docDetails } : prev;
+      });
+    };
+
+    const timer = setTimeout(syncReceiptDefaults, 0);
+    window.addEventListener('local-db-updated', syncReceiptDefaults);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('local-db-updated', syncReceiptDefaults);
+    };
   }, [initialPatientId, initialTreatment]);
 
   const triggerToast = (msg) => {

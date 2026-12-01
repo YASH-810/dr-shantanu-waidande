@@ -137,8 +137,6 @@ export default function PatientsPage() {
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('local-db-updated'));
   };
 
-  useEffect(() => { setCurrentPage(1); }, [search, statusFilter, genderFilter]);
-
   const filteredPatients = patients.filter(p => {
     const q = search.toLowerCase();
     const matchesSearch = !q || p.name?.toLowerCase().includes(q) || p.caseNo?.toLowerCase().includes(q) || p.condition?.toLowerCase().includes(q);
@@ -189,14 +187,14 @@ export default function PatientsPage() {
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-muted absolute left-3 top-2.5" strokeWidth={1.5} />
-            <input type="text" placeholder="Search by patient name, case no, condition..." value={search} onChange={(e) => setSearch(e.target.value)}
+            <input type="text" placeholder="Search by patient name, case no, condition..." value={search} onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               className="w-full h-9 pl-9 pr-3 bg-background border border-border rounded-lg text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-primary transition-colors duration-150" />
           </div>
           <div className="flex gap-2 sm:hidden">
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-1/2 h-9 px-2 bg-background border border-border rounded-lg text-xs font-medium text-foreground">
+            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} className="w-1/2 h-9 px-2 bg-background border border-border rounded-lg text-xs font-medium text-foreground">
               <option value="All">All statuses</option><option value="Active">Active</option><option value="Completed">Completed</option>
             </select>
-            <select value={genderFilter} onChange={(e) => setGenderFilter(e.target.value)} className="w-1/2 h-9 px-2 bg-background border border-border rounded-lg text-xs font-medium text-foreground">
+            <select value={genderFilter} onChange={(e) => { setGenderFilter(e.target.value); setCurrentPage(1); }} className="w-1/2 h-9 px-2 bg-background border border-border rounded-lg text-xs font-medium text-foreground">
               <option value="All">All genders</option><option value="M">Male</option><option value="F">Female</option><option value="O">Other</option>
             </select>
           </div>
@@ -206,7 +204,7 @@ export default function PatientsPage() {
         <div className="flex items-center justify-between border-t border-border pt-3">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
             {['All', 'Active', 'Completed'].map(status => (
-              <button key={status} onClick={() => setStatusFilter(status)}
+              <button key={status} onClick={() => { setStatusFilter(status); setCurrentPage(1); }}
                 className={`px-3 py-1.5 rounded-lg font-medium transition-colors duration-150 inline-flex items-center gap-1.5 ${
                   statusFilter === status ? 'bg-primary text-white' : 'bg-raised text-secondary hover:bg-border'
                 }`}>
@@ -218,7 +216,7 @@ export default function PatientsPage() {
             ))}
           </div>
           <div className="hidden sm:flex gap-2">
-            <select value={genderFilter} onChange={(e) => setGenderFilter(e.target.value)} className="h-8 px-2.5 bg-background border border-border rounded-lg text-xs font-medium text-foreground focus:outline-none">
+            <select value={genderFilter} onChange={(e) => { setGenderFilter(e.target.value); setCurrentPage(1); }} className="h-8 px-2.5 bg-background border border-border rounded-lg text-xs font-medium text-foreground focus:outline-none">
               <option value="All">All genders</option><option value="M">Male</option><option value="F">Female</option><option value="O">Other</option>
             </select>
           </div>

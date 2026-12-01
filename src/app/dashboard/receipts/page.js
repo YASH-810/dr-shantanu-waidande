@@ -40,10 +40,6 @@ export default function ReceiptsDirectoryPage() {
     return () => window.removeEventListener('local-db-updated', loadReceipts);
   }, []);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search]);
-
   const triggerToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3000);
@@ -122,7 +118,10 @@ export default function ReceiptsDirectoryPage() {
             type="text"
             placeholder="Search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             className="w-full h-9 pl-9 pr-3 bg-background border border-border rounded-lg text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-primary transition-colors duration-150"
           />
         </div>
