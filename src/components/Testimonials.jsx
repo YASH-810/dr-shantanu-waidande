@@ -1,200 +1,147 @@
 "use client"
-import React, { useRef, useState } from 'react'
-import { Volume2, VolumeX, Play } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { collection, getDocs, orderBy, query } from 'firebase/firestore'
+import { db, isFirebaseConfigured } from '@/lib/firebase'
+import { Quote } from 'lucide-react'
 
-const testimonials = [
+const fallbackTestimonials = [
   {
-    id: 1,
+    id: 'f1',
     name: 'Rahul Sharma',
-    recovery: 'Lower back pain recovery',
-    videoUrl: '/testimonials-1.mp4',
-    quote:
+    testimonial:
       'I was struggling with lower back pain due to long office hours. After a few weeks of treatment and guided exercises, I was able to work comfortably again without constant pain.',
   },
   {
-    id: 2,
+    id: 'f2',
     name: 'Arjun Patel',
-    recovery: 'Sports injury rehabilitation',
-    videoUrl: '/testimonials-2.mp4',
-    quote:
+    testimonial:
       'After injuring my ankle during football, I thought recovery would take months. The personalized rehabilitation plan helped me regain strength and confidence, and now I am back on the field.',
   },
   {
-    id: 3,
+    id: 'f3',
     name: 'Meera Desai',
-    recovery: 'Knee pain & mobility improvement',
-    videoUrl: '/testimonials-3.mp4',
-    quote:
+    testimonial:
       'Years of knee pain made daily activities difficult. With regular physiotherapy sessions and guided exercises, my mobility improved significantly and I can now enjoy my daily walks again.',
+  },
+  {
+    id: 'f4',
+    name: 'Sneha Kulkarni',
+    testimonial:
+      'Having physiotherapy at home saved me from travelling with a stiff neck. Dr. Shantanu explained every exercise clearly and checked my posture daily.',
+  },
+  {
+    id: 'f5',
+    name: 'Vikram Joshi',
+    testimonial:
+      'Post-ACL surgery rehab felt overwhelming, but structured home sessions got me walking without support much earlier than expected.',
+  },
+  {
+    id: 'f6',
+    name: 'Priya Nair',
+    testimonial:
+      'My mother’s frozen shoulder improved noticeably within three weeks. Very patient, punctual, and thorough care.',
   },
 ]
 
-const VideoCard = ({ testimonial }) => {
-  const videoRef = useRef(null)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [isMuted, setIsMuted] = useState(true)
+const TestimonialCard = ({ item }) => (
+  <div className="w-[300px] sm:w-[340px] shrink-0 bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-4">
+    <div className="space-y-3">
+      <Quote className="w-4 h-4 text-primary/70" strokeWidth={1.5} />
+      <p className="text-secondary text-sm leading-relaxed m-0 line-clamp-4">
+        &ldquo;{item.testimonial}&rdquo;
+      </p>
+    </div>
+    <div className="pt-3 border-t border-border flex items-center justify-between gap-2">
+      <span className="text-sm font-medium text-foreground truncate">{item.name}</span>
+    </div>
+  </div>
+)
 
-  const togglePlay = () => {
-    if (!videoRef.current) return
-    if (isPlaying) {
-      videoRef.current.pause()
-      setIsPlaying(false)
-    } else {
-      videoRef.current
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => {})
-    }
-  }
-
-  const toggleMute = (e) => {
-    e.stopPropagation()
-    if (!videoRef.current) return
-    videoRef.current.muted = !videoRef.current.muted
-    setIsMuted(videoRef.current.muted)
-  }
-
-  const handleMouseEnter = () => {
-    if (videoRef.current && !isPlaying) {
-      videoRef.current
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => {})
-    }
-  }
-
-  const handleMouseLeave = () => {
-    if (videoRef.current && isPlaying) {
-      videoRef.current.pause()
-      setIsPlaying(false)
-    }
-  }
-
+const MarqueeRow = ({ items, direction = 'left' }) => {
+  const repeated = [...items, ...items]
   return (
-    <div
-      className="relative w-full max-w-[320px] mx-auto aspect-[9/16] rounded-xl overflow-hidden bg-foreground border border-border cursor-pointer select-none"
-      onClick={togglePlay}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
-      <video
-        ref={videoRef}
-        src={testimonial.videoUrl}
-        loop
-        muted={isMuted}
-        playsInline
-        className="w-full h-full object-cover"
-      />
-
-      {/* Bottom scrim for legible white text */}
+    <div className="marquee-group relative overflow-hidden">
       <div
-        className="absolute inset-x-0 bottom-0 h-1/2 z-10 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(to top, rgba(18,16,13,0.88) 0%, rgba(18,16,13,0.48) 55%, rgba(18,16,13,0) 100%)',
-        }}
-      />
-
-      {/* Mute toggle */}
-      <button
-        onClick={toggleMute}
-        className="absolute top-4 right-4 z-20 w-9 h-9 rounded-lg bg-surface/90 border border-border text-foreground flex items-center justify-center transition-colors duration-150 hover:bg-surface"
-        aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-      >
-        {isMuted ? (
-          <VolumeX className="w-4 h-4 text-foreground" strokeWidth={1.5} />
-        ) : (
-          <Volume2 className="w-4 h-4 text-primary" strokeWidth={1.5} />
-        )}
-      </button>
-
-      {/* Play indicator */}
-      <div
-        className={`absolute inset-0 flex items-center justify-center z-20 pointer-events-none transition-opacity duration-200 ${
-          isPlaying ? 'opacity-0' : 'opacity-100'
+        className={`flex gap-4 w-max ${
+          direction === 'left' ? 'animate-marquee-left' : 'animate-marquee-right'
         }`}
       >
-        <div className="w-12 h-12 rounded-full bg-surface/95 text-foreground flex items-center justify-center border border-border">
-          <Play className="w-5 h-5 translate-x-0.5 fill-current" strokeWidth={1.5} />
-        </div>
-      </div>
-
-      {/* Patient info overlay */}
-      <div className="absolute bottom-0 inset-x-0 z-20 p-5 text-white flex flex-col gap-2">
-        <div>
-          <h3 className="text-base font-medium text-white m-0 leading-snug">
-            {testimonial.name}
-          </h3>
-          <p className="text-xs text-white/75 mt-0.5 m-0">{testimonial.recovery}</p>
-        </div>
-
-        <p className="text-white/85 text-xs leading-relaxed m-0 line-clamp-3">
-          &ldquo;{testimonial.quote}&rdquo;
-        </p>
+        {repeated.map((item, idx) => (
+          <TestimonialCard key={`${item.id}-${idx}`} item={item} />
+        ))}
       </div>
     </div>
   )
 }
 
 const Testimonials = () => {
-  const sliderRef = useRef(null)
-  const [isDown, setIsDown] = useState(false)
-  const [startX, setStartX] = useState(0)
-  const [scrollLeft, setScrollLeft] = useState(0)
+  const [items, setItems] = useState(fallbackTestimonials)
 
-  const handleMouseDown = (e) => {
-    setIsDown(true)
-    setStartX(e.pageX - sliderRef.current.offsetLeft)
-    setScrollLeft(sliderRef.current.scrollLeft)
-  }
-  const handleMouseLeaveSlider = () => setIsDown(false)
-  const handleMouseUp = () => setIsDown(false)
-  const handleMouseMove = (e) => {
-    if (!isDown) return
-    e.preventDefault()
-    const x = e.pageX - sliderRef.current.offsetLeft
-    const walk = (x - startX) * 2
-    if (sliderRef.current) {
-      sliderRef.current.scrollLeft = scrollLeft - walk
+  useEffect(() => {
+    if (!isFirebaseConfigured) return
+
+    let active = true
+    const loadFeedbacks = async () => {
+      try {
+        const q = query(collection(db, 'feedbacks'), orderBy('createdAt', 'desc'))
+        const snap = await getDocs(q)
+        const fetched = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((d) => d.name && d.testimonial)
+
+        if (active && fetched.length > 0) {
+          // Ensure enough cards for smooth 2-row marquee looping
+          const combined = fetched.length >= 6 ? fetched : [...fetched, ...fallbackTestimonials.slice(0, 6 - fetched.length)]
+          setItems(combined)
+        }
+      } catch (err) {
+        console.warn('Could not load feedbacks from Firestore, using fallback:', err?.message)
+      }
     }
-  }
+
+    loadFeedbacks()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const mid = Math.ceil(items.length / 2)
+  const rowOne = items.slice(0, mid)
+  const rowTwo = items.slice(mid).length > 0 ? items.slice(mid) : items
 
   return (
-    <section id="testimonials" className="bg-background overflow-hidden py-20 md:py-24 px-6 border-t border-border">
-      <div className="max-w-6xl mx-auto">
-
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-3 text-muted text-xs tracking-[0.01em] mb-3">
-            <span className="w-6 h-px bg-primary" />
-            <span>Patient experience</span>
-            <span className="w-6 h-px bg-primary" />
-          </div>
-          <h2 className="text-3xl md:text-5xl font-serif font-normal text-foreground tracking-[-0.02em] m-0">
-            Success stories
-          </h2>
-          <p className="text-secondary mt-3 text-base max-w-md mx-auto">
-            Patients sharing their experiences with at-home physiotherapy and rehabilitation.
-          </p>
+    <section id="testimonials" className="bg-background overflow-hidden py-20 md:py-24 border-t border-border">
+      <div className="max-w-6xl mx-auto px-6 text-center mb-12">
+        <div className="inline-flex items-center gap-3 text-muted text-xs tracking-[0.01em] mb-3">
+          <span className="w-6 h-px bg-primary" />
+          <span>Patient experience</span>
+          <span className="w-6 h-px bg-primary" />
         </div>
+        <h2 className="text-3xl md:text-5xl font-serif font-normal text-foreground tracking-[-0.02em] m-0">
+          Success stories
+        </h2>
+        <p className="text-secondary mt-3 text-base max-w-md mx-auto">
+          Patients sharing their experiences with at-home physiotherapy and rehabilitation.
+        </p>
+      </div>
 
-        <div
-          ref={sliderRef}
-          className={`flex overflow-x-auto snap-x snap-mandatory gap-6 pb-4 px-4 md:px-0 md:justify-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-            isDown ? 'cursor-grabbing snap-none' : 'cursor-grab'
-          }`}
-          style={{ scrollBehavior: isDown ? 'auto' : 'smooth' }}
-          onMouseDown={handleMouseDown}
-          onMouseLeave={handleMouseLeaveSlider}
-          onMouseUp={handleMouseUp}
-          onMouseMove={handleMouseMove}
+      {/* Two moving marquee rows with subtle edge fade */}
+      <div className="relative space-y-4">
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-24 bg-gradient-to-r from-background to-transparent z-10" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-24 bg-gradient-to-l from-background to-transparent z-10" />
+
+        <MarqueeRow items={rowOne} direction="left" />
+        <MarqueeRow items={rowTwo} direction="right" />
+      </div>
+
+      <div className="text-center mt-10 px-6">
+        <Link
+          href="/feedback"
+          className="inline-flex items-center h-9 px-4 rounded-lg bg-surface hover:bg-raised border border-border text-xs font-medium text-secondary hover:text-foreground no-underline transition-colors duration-150"
         >
-          {testimonials.map((t) => (
-            <div key={t.id} className="snap-center shrink-0 w-[80vw] max-w-[320px]">
-              <VideoCard testimonial={t} />
-            </div>
-          ))}
-        </div>
-
+          Share your feedback
+        </Link>
       </div>
     </section>
   )

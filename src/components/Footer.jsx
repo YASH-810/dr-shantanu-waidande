@@ -28,7 +28,7 @@ const Footer = () => {
               { label: 'Home', href: '#home' },
               { label: 'About', href: '#about' },
               { label: 'Stories', href: '#testimonials' },
-              { label: 'FAQ', href: '#faq' },
+              { label: 'Feedback', href: '/feedback' },
             ].map((link) => (
               <li key={link.label}>
                 <a

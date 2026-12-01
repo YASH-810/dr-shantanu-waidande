@@ -11,5 +11,16 @@ service cloud.firestore {
           "londheyash07@gmail.com"
         ];
     }
+
+    // Public can read testimonials on homepage; any Google-authenticated client can submit
+    match /feedbacks/{feedbackId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null
+        && request.auth.token.email in [
+          "shantanuswaidande12@gmail.com",
+          "londheyash07@gmail.com"
+        ];
+    }
   }
 }

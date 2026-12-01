@@ -47,7 +47,8 @@ export const AuthProvider = ({ children }) => {
 
       if (currentUser) {
         if (!isAllowedEmail(currentUser.email)) {
-          signOut(auth).catch(() => {});
+          // Keep Firebase session intact for client routes like /feedback,
+          // while denying Doctor Portal (/dashboard) access.
           setUser(null);
           setLoading(false);
           return;
