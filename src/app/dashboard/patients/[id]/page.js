@@ -72,23 +72,53 @@ export default function PatientDetailPage() {
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('local-db-updated'));
   };
 
+  const handleOpenNewSession = () => {
+    setEditingSessionId(null);
+    setSessionForm({ date: new Date().toISOString().slice(0, 10), type: 'Direct', treatment: '', progressNotes: '', status: 'Unbilled' });
+    setSessionModalOpen(true);
+  };
+
+  const handleOpenEditSession = (session) => {
+    setEditingSessionId(session.id);
+    setSessionForm({
+      date: session.date || new Date().toISOString().slice(0, 10),
+      type: session.type || 'Direct',
+      treatment: session.treatment || '',
+      progressNotes: session.progressNotes || '',
+      status: session.status || 'Unbilled'
+    });
+    setSelectedSession(null);
+    setSessionModalOpen(true);
+  };
+
   const handleSaveSession = (e, shouldCreateBill = false) => {
     if (e && e.preventDefault) e.preventDefault();
     if (!sessionForm.treatment) return;
     const db = getLocalDB();
-    const newSession = {
-      id: generateId('s'), patientId, date: sessionForm.date,
-      treatment: sessionForm.treatment, progressNotes: sessionForm.progressNotes,
-      status: 'Unbilled', createdAt: new Date().toISOString()
-    };
-    const updatedSessions = [newSession, ...(db.sessions || [])];
+    let updatedSessions;
+    if (editingSessionId) {
+      updatedSessions = (db.sessions || []).map(s =>
+        s.id === editingSessionId
+          ? { ...s, date: sessionForm.date, treatment: sessionForm.treatment, progressNotes: sessionForm.progressNotes }
+          : s
+      );
+      triggerToast('Rehabilitation session updated');
+    } else {
+      const newSession = {
+        id: generateId('s'), patientId, date: sessionForm.date,
+        treatment: sessionForm.treatment, progressNotes: sessionForm.progressNotes,
+        status: 'Unbilled', createdAt: new Date().toISOString()
+      };
+      updatedSessions = [newSession, ...(db.sessions || [])];
+      triggerToast('Rehabilitation session logged');
+    }
     saveLocalDB({ ...db, sessions: updatedSessions });
     setSessions(updatedSessions.filter(s => s.patientId === patientId));
     setSessionModalOpen(false);
-    triggerToast('Rehabilitation session logged');
+    setEditingSessionId(null);
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('local-db-updated'));
     if (shouldCreateBill) router.push(`${basePath}/receipts/create?patientId=${patientId}&treatment=${encodeURIComponent(sessionForm.treatment)}`);
-    setSessionForm({ date: new Date().toISOString().slice(0, 10), treatment: '', progressNotes: '', status: 'Unbilled' });
+    setSessionForm({ date: new Date().toISOString().slice(0, 10), type: 'Direct', treatment: '', progressNotes: '', status: 'Unbilled' });
   };
 
   const handleToggleStatus = () => {
@@ -217,7 +247,7 @@ export default function PatientDetailPage() {
               </h3>
               <p className="text-xs text-muted">Daily sessions, modalities, and recovery notes</p>
             </div>
-            <button onClick={() => setSessionModalOpen(true)}
+            <button onClick={handleOpenNewSession}
               className="h-8 px-3 bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-lg inline-flex items-center gap-1.5 transition-colors duration-150 shrink-0">
               <PlusCircle className="w-3.5 h-3.5" strokeWidth={1.5} /> Log session
             </button>
@@ -227,7 +257,7 @@ export default function PatientDetailPage() {
             <div className="p-12 text-center bg-background rounded-xl border border-dashed border-border space-y-3">
               <Activity className="w-8 h-8 text-muted mx-auto" strokeWidth={1.5} />
               <p className="text-secondary text-xs font-medium">No sessions logged for {patient.name} yet.</p>
-              <button onClick={() => setSessionModalOpen(true)} className="h-9 px-4 bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-lg transition-colors duration-150">
+              <button onClick={handleOpenNewSession} className="h-9 px-4 bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-lg transition-colors duration-150">
                 Log first session
               </button>
             </div>
