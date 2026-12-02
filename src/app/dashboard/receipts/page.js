@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { getLocalDB, saveLocalDB, numberToWords } from '@/lib/db';
+import { getLocalDB, saveLocalDB, numberToWords, formatDateDDMMYYYY } from '@/lib/db';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -158,7 +158,7 @@ export default function ReceiptsDirectoryPage() {
                       className="hover:bg-background/60 cursor-pointer transition-colors duration-150 group"
                     >
                       <td className="py-3.5 px-4 font-mono text-xs font-medium text-primary tabular-nums">{r.billNo}</td>
-                      <td className="py-3.5 px-4 font-mono text-xs text-secondary tabular-nums">{r.date}</td>
+                      <td className="py-3.5 px-4 font-mono text-xs text-secondary tabular-nums">{formatDateDDMMYYYY(r.date)}</td>
                       <td className="py-3.5 px-4 font-medium text-foreground group-hover:text-primary transition-colors duration-150">{r.patientName}</td>
                       <td className="py-3.5 px-4 text-right font-medium text-foreground tabular-nums">₹{r.amount}</td>
                       <td className="py-3.5 px-4 text-right">
@@ -182,7 +182,7 @@ export default function ReceiptsDirectoryPage() {
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-mono font-medium text-primary tabular-nums">{r.billNo}</span>
-                      <span className="text-xs font-mono text-muted tabular-nums">{r.date}</span>
+                      <span className="text-xs font-mono text-muted tabular-nums">{formatDateDDMMYYYY(r.date)}</span>
                     </div>
                     <div className="text-sm font-medium text-foreground truncate">{r.patientName}</div>
                     <div className="text-xs font-medium text-secondary tabular-nums">₹{r.amount} · {r.paymentMode || 'Online'}</div>
@@ -249,7 +249,7 @@ export default function ReceiptsDirectoryPage() {
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div>
                 <h3 className="text-base font-medium text-foreground">Receipt details</h3>
-                <p className="text-xs font-mono text-primary tabular-nums mt-0.5">{selectedReceipt.billNo} · {selectedReceipt.date}</p>
+                <p className="text-xs font-mono text-primary tabular-nums mt-0.5">{selectedReceipt.billNo} · {formatDateDDMMYYYY(selectedReceipt.date)}</p>
               </div>
               <button onClick={() => setSelectedReceipt(null)} className="text-muted hover:text-foreground transition-colors duration-150" aria-label="Close">
                 <X className="w-5 h-5" strokeWidth={1.5} />
@@ -357,7 +357,7 @@ export default function ReceiptsDirectoryPage() {
               <div className="text-right">
                 <span className="text-lg font-bold tracking-widest text-neutral-900 uppercase">RECEIPT</span>
                 <p className="text-xs font-mono font-medium mt-1 text-neutral-800">No: {selectedReceipt.billNo}</p>
-                <p className="text-xs text-neutral-600 font-mono">Date: {selectedReceipt.date}</p>
+                <p className="text-xs text-neutral-600 font-mono">Date: {formatDateDDMMYYYY(selectedReceipt.date)}</p>
               </div>
             </div>
 

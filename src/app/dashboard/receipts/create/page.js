@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Suspense, useState, useEffect } from 'react';
-import { getLocalDB, saveLocalDB, generateId, numberToWords, getNextBillNo } from '@/lib/db';
+import { getLocalDB, saveLocalDB, generateId, numberToWords, getNextBillNo, formatDateDDMMYYYY } from '@/lib/db';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Printer,
@@ -449,7 +449,7 @@ function CreateReceiptContent() {
                 <div className="text-right">
                   <span className="text-lg font-bold tracking-widest text-neutral-900 uppercase">RECEIPT</span>
                   <p className="text-xs font-mono font-medium mt-1 text-neutral-800">No: {form.billNo}</p>
-                  <p className="text-xs text-neutral-600 font-mono">Date: {form.date}</p>
+                  <p className="text-xs text-neutral-600 font-mono">Date: {formatDateDDMMYYYY(form.date)}</p>
                 </div>
               </div>
 

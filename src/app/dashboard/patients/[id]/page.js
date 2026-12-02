@@ -7,7 +7,7 @@ import { getLocalDB, saveLocalDB, generateId } from '@/lib/db';
 import { SkeletonPatientDetail } from '@/components/SkeletonLoader';
 import {
   ArrowLeft, User, Activity, CalendarCheck, TrendingUp,
-  PlusCircle, Trash2, CheckCircle2, Receipt, X, ChevronLeft, ChevronRight
+  PlusCircle, Trash2, CheckCircle2, Receipt, X, ChevronLeft, ChevronRight, Edit3
 } from 'lucide-react';
 
 export default function PatientDetailPage() {
@@ -315,7 +315,7 @@ export default function PatientDetailPage() {
                   <CalendarCheck className="w-5 h-5" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h3 className="text-base font-medium text-foreground">Log rehab session</h3>
+                  <h3 className="text-base font-medium text-foreground">{editingSessionId ? 'Edit rehab session' : 'Log rehab session'}</h3>
                   <p className="text-xs text-muted">Patient: <span className="font-medium text-foreground">{patient.name}</span> ({patient.caseNo})</p>
                 </div>
               </div>
@@ -394,12 +394,21 @@ export default function PatientDetailPage() {
                 <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Delete
               </button>
 
-              <Link
-                href={`${basePath}/receipts/create?patientId=${patient.id}&treatment=${encodeURIComponent(selectedSession.treatment || '')}`}
-                className="h-9 px-4 bg-primary hover:bg-primary-hover text-white rounded-lg text-xs font-medium inline-flex items-center gap-1.5 no-underline transition-colors duration-150"
-              >
-                <Receipt className="w-3.5 h-3.5" strokeWidth={1.5} /> Create bill
-              </Link>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditSession(selectedSession)}
+                  className="h-9 px-3 bg-raised hover:bg-border border border-border text-foreground rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors duration-150"
+                >
+                  <Edit3 className="w-3.5 h-3.5" strokeWidth={1.5} /> Edit
+                </button>
+                <Link
+                  href={`${basePath}/receipts/create?patientId=${patient.id}&treatment=${encodeURIComponent(selectedSession.treatment || '')}`}
+                  className="h-9 px-4 bg-primary hover:bg-primary-hover text-white rounded-lg text-xs font-medium inline-flex items-center gap-1.5 no-underline transition-colors duration-150"
+                >
+                  <Receipt className="w-3.5 h-3.5" strokeWidth={1.5} /> Create bill
+                </Link>
+              </div>
             </div>
           </div>
         </div>

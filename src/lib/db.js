@@ -295,6 +295,13 @@ export function generateId(prefix = 'id') {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
 }
 
+export function formatDateDDMMYYYY(dateStr) {
+  if (!dateStr) return '-';
+  const match = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (match) return `${match[3]}/${match[2]}/${match[1]}`;
+  return String(dateStr);
+}
+
 export function getNextBillNo(receipts = [], dateStr) {
   const datePart = (dateStr || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
   const prefix = `RCPT-${datePart}-`;
