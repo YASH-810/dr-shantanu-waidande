@@ -25,6 +25,7 @@ export default function PatientDetailPage() {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [sessionModalOpen, setSessionModalOpen] = useState(false);
   const [selectedSession, setSelectedSession] = useState(null);
+  const [editingSessionId, setEditingSessionId] = useState(null);
 
   const [patientForm, setPatientForm] = useState({
     caseNo: '', name: '', age: '', gender: 'M', condition: '', history: '',
