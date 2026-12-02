@@ -11,6 +11,7 @@ import { auth, db, isFirebaseConfigured } from './firebase';
 // Client-side Database Helper using Cloud Firestore + Local Storage Cache
 const STORAGE_KEY = 'physioclinic_db_v1';
 const DEMO_STORAGE_KEY = 'physioclinic_demo_db_v1';
+const SHARED_CLINIC_ID = 'WGdiAHubRxTjHq5uxE9jR6siejm2';
 const COLLECTIONS = ['patients', 'sessions', 'receipts', 'therapists'];
 
 const isDemoRoute = () =>
@@ -195,12 +196,12 @@ async function syncDiffToFirestore(uid, prevData, nextData) {
   }
 }
 
-export function subscribeClinicFirestore(uid) {
-  if (typeof window === 'undefined' || !uid || !isFirebaseConfigured) {
+export function subscribeClinicFirestore(userUid) {
+  if (typeof window === 'undefined' || !userUid || !isFirebaseConfigured) {
     return () => {};
   }
 
-  activeUid = uid;
+  activeUid = SHARED_CLINIC_ID;
   const state = {
     patients: [],
     sessions: [],
@@ -208,33 +209,33 @@ export function subscribeClinicFirestore(uid) {
     therapists: []
   };
   const loadedCols = new Set();
-  let seededInitialTherapist = false;
+  let seededInitialData = false;
 
   const unsubs = COLLECTIONS.map((colName) => {
-    const colRef = collection(db, 'clinics', uid, colName);
+    const colRef = collection(db, 'clinics', SHARED_CLINIC_ID, colName);
     return onSnapshot(
       colRef,
       async (snapshot) => {
         state[colName] = snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
         loadedCols.add(colName);
 
-        // Once all collections have loaded, seed the therapist profile if brand-new account
-        if (loadedCols.size === COLLECTIONS.length && !seededInitialTherapist) {
+        // Once all collections load, seed the therapist profile if brand-new account
+        if (loadedCols.size === COLLECTIONS.length && !seededInitialData) {
           const totalDocs = COLLECTIONS.reduce((sum, c) => sum + state[c].length, 0);
           if (totalDocs === 0) {
-            seededInitialTherapist = true;
-            const batch = writeBatch(db);
-            for (const t of defaultSeedData.therapists) {
-              batch.set(doc(db, 'clinics', uid, 'therapists', t.id), t);
-            }
+            seededInitialData = true;
             try {
+              const batch = writeBatch(db);
+              for (const t of defaultSeedData.therapists) {
+                batch.set(doc(db, 'clinics', SHARED_CLINIC_ID, 'therapists', t.id), t);
+              }
               await batch.commit();
             } catch (e) {
-              console.error("Firestore initial therapist seed error:", e);
+              console.error("Firestore initial shared DB setup error:", e);
             }
             return;
           }
-          seededInitialTherapist = true;
+          seededInitialData = true;
         }
 
         try {
@@ -283,7 +284,7 @@ export function saveLocalDB(data) {
     localStorage.setItem(key, JSON.stringify(data));
     window.dispatchEvent(new Event('local-db-updated'));
 
-    if (!demo && activeUid && isFirebaseConfigured && auth.currentUser?.uid === activeUid) {
+    if (!demo && activeUid && isFirebaseConfigured && auth.currentUser) {
       syncDiffToFirestore(activeUid, prevData, data);
     }
   } catch (e) {
