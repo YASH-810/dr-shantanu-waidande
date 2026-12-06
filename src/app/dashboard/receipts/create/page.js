@@ -1,7 +1,8 @@
 "use client";
 
 import React, { Suspense, useState, useEffect } from 'react';
-import { getLocalDB, saveLocalDB, generateId, numberToWords, getNextBillNo, formatDateDDMMYYYY } from '@/lib/db';
+import { getLocalDB, saveLocalDB, generateId, getNextBillNo } from '@/lib/db';
+import PrintableReceipt from '@/components/PrintableReceipt';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Printer,
@@ -17,6 +18,7 @@ function CreateReceiptContent() {
   const searchParams = useSearchParams();
   const initialPatientId = searchParams.get('patientId');
   const initialTreatment = searchParams.get('treatment');
+  const editReceiptId = searchParams.get('receiptId');
 
   const [patients, setPatients] = useState([]);
   const [toast, setToast] = useState(null);
@@ -34,7 +36,9 @@ function CreateReceiptContent() {
     docQual: "B.P.Th, Msc Sport Medicine (UK)",
     docReg: "2026/09/PT/015830",
     patientId: "",
+    caseNo: "",
     patName: "",
+    condition: "",
     age: "",
     sex: "Male",
     mobile: "",
@@ -51,6 +55,53 @@ function CreateReceiptContent() {
       setPatients(allPatients);
 
       const therapist = db.therapists && db.therapists.length > 0 ? db.therapists[0] : null;
+
+      if (editReceiptId) {
+        const existing = (db.receipts || []).find(r => r.id === editReceiptId);
+        if (existing) {
+          const parsedServices = Array.isArray(existing.services)
+            ? existing.services.map(s => ({
+                service: s.service || s.name || 'Physiotherapy Session',
+                amount: String(s.amount ?? '0')
+              }))
+            : String(existing.services || '')
+                .split('\n')
+                .filter(Boolean)
+                .map(line => {
+                  const parts = line.split('|').map(p => p.trim());
+                  return { service: parts[0] || '', amount: String(parts[2] || parts[1] || '0') };
+                });
+
+          if (parsedServices.length > 0) {
+            setServiceItems(parsedServices);
+          }
+
+          setForm(prev => ({
+            ...prev,
+            billNo: existing.billNo || prev.billNo,
+            date: existing.date || prev.date,
+            docName: existing.therapistName || prev.docName,
+            docQual: existing.therapistQual || prev.docQual,
+            docReg: (existing.therapistRegNo && existing.therapistRegNo !== 'PT-2024/8912')
+              ? existing.therapistRegNo
+              : (existing.therapistReg && existing.therapistReg !== 'PT-2024/8912')
+                ? existing.therapistReg
+                : prev.docReg,
+            patientId: existing.patientId || '',
+            caseNo: existing.caseNo || '',
+            patName: existing.patientName || '',
+            condition: existing.patientCondition || existing.condition || '',
+            age: String(existing.patientAge || existing.age || ''),
+            sex: existing.patientSex || existing.sex || 'Male',
+            mobile: existing.patientMobile || existing.mobile || '',
+            address: existing.patientAddress || existing.address || '',
+            mode: existing.paymentMode || 'Online',
+            transId: existing.transactionId || '',
+            customText: existing.customText || existing.note || prev.customText
+          }));
+          return;
+        }
+      }
 
       if (initialTreatment) {
         setServiceItems([{ service: initialTreatment, amount: "500" }]);
@@ -74,7 +125,9 @@ function CreateReceiptContent() {
               ...docDetails,
               billNo: nextBill,
               patientId: selectedP.id,
+              caseNo: selectedP.caseNo || "",
               patName: selectedP.name,
+              condition: selectedP.condition || "",
               age: selectedP.age ? String(selectedP.age) : "",
               sex: selectedP.gender === 'F' ? 'Female' : selectedP.gender === 'O' ? 'Other' : 'Male',
               mobile: selectedP.mobile || "",
@@ -93,7 +146,7 @@ function CreateReceiptContent() {
       clearTimeout(timer);
       window.removeEventListener('local-db-updated', syncReceiptDefaults);
     };
-  }, [initialPatientId, initialTreatment]);
+  }, [editReceiptId, initialPatientId, initialTreatment]);
 
   const triggerToast = (msg) => {
     setToast(msg);
@@ -107,7 +160,9 @@ function CreateReceiptContent() {
       setForm(prev => ({
         ...prev,
         patientId: p.id,
+        caseNo: p.caseNo || "",
         patName: p.name,
+        condition: p.condition || "",
         age: p.age ? String(p.age) : "",
         sex: p.gender === 'F' ? 'Female' : p.gender === 'O' ? 'Other' : 'Male',
         mobile: p.mobile || "",
@@ -117,7 +172,9 @@ function CreateReceiptContent() {
       setForm(prev => ({
         ...prev,
         patientId: "",
+        caseNo: "",
         patName: "",
+        condition: "",
         age: "",
         sex: "Male",
         mobile: "",
@@ -142,7 +199,6 @@ function CreateReceiptContent() {
   };
 
   const totalAmountNum = serviceItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
-  const wordsAmount = numberToWords(totalAmountNum);
 
   const handleSaveReceipt = (advanceAfter = true) => {
     if (!form.patName) {
@@ -151,15 +207,17 @@ function CreateReceiptContent() {
     }
 
     const db = getLocalDB();
-    const newReceipt = {
-      id: generateId('r'),
+    const receiptPayload = {
       billNo: form.billNo,
       date: form.date,
       patientId: form.patientId || null,
+      caseNo: form.caseNo,
       patientName: form.patName,
+      patientCondition: form.condition,
       age: form.age,
       sex: form.sex,
       mobile: form.mobile,
+      patientAddress: form.address,
       therapistName: form.docName,
       therapistQual: form.docQual,
       therapistReg: form.docReg,
@@ -168,10 +226,26 @@ function CreateReceiptContent() {
       paymentMode: form.mode,
       transactionId: form.transId,
       note: form.customText,
+      customText: form.customText,
+    };
+
+    let updated;
+    if (editReceiptId) {
+      updated = (db.receipts || []).map(r =>
+        r.id === editReceiptId ? { ...r, ...receiptPayload } : r
+      );
+      saveLocalDB({ ...db, receipts: updated });
+      triggerToast('Receipt updated');
+      return true;
+    }
+
+    const newReceipt = {
+      id: generateId('r'),
+      ...receiptPayload,
       createdAt: new Date().toISOString()
     };
 
-    const updated = [newReceipt, ...(db.receipts || [])];
+    updated = [newReceipt, ...(db.receipts || [])];
     saveLocalDB({ ...db, receipts: updated });
     triggerToast('Receipt saved to records');
     if (advanceAfter) {
@@ -183,7 +257,7 @@ function CreateReceiptContent() {
   const handlePrint = () => {
     const saved = handleSaveReceipt(false);
     window.print();
-    if (saved) {
+    if (saved && !editReceiptId) {
       const db = getLocalDB();
       setForm(prev => ({ ...prev, billNo: getNextBillNo(db.receipts || [], prev.date) }));
     }
@@ -212,25 +286,25 @@ function CreateReceiptContent() {
           </button>
           <div>
             <h1 className="text-2xl sm:text-3xl font-serif font-normal text-foreground tracking-[-0.02em] m-0">
-              Create patient receipt
+              {editReceiptId ? 'Edit patient receipt' : 'Create patient receipt'}
             </h1>
-            <p className="text-sm text-secondary mt-1 m-0">Printable A5 layout for clinical documentation</p>
+            <p className="text-sm text-secondary mt-1 m-0">Printable landscape layout for clinical documentation</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => handleSaveReceipt(true)}
+            onClick={() => handleSaveReceipt(!editReceiptId)}
             className="h-9 px-4 bg-raised hover:bg-border border border-border text-foreground text-xs font-medium rounded-lg inline-flex items-center gap-1.5 transition-colors duration-150"
           >
-            <Save className="w-4 h-4 text-primary" strokeWidth={1.5} /> Save receipt
+            <Save className="w-4 h-4 text-primary" strokeWidth={1.5} /> {editReceiptId ? 'Update receipt' : 'Save receipt'}
           </button>
 
           <button
             onClick={handlePrint}
             className="h-9 px-4 bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-lg inline-flex items-center gap-1.5 transition-colors duration-150 active:scale-[0.98]"
           >
-            <Printer className="w-4 h-4" strokeWidth={1.5} /> Print A5 receipt
+            <Printer className="w-4 h-4" strokeWidth={1.5} /> Print receipt
           </button>
         </div>
       </div>
@@ -300,15 +374,49 @@ function CreateReceiptContent() {
           <div className="space-y-3 pt-2 border-t border-border">
             <p className="font-medium text-muted text-xs">Patient details</p>
 
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block font-medium text-secondary mb-1">Patient name *</label>
+                <input
+                  type="text"
+                  value={form.patName}
+                  onChange={(e) => setForm({ ...form, patName: e.target.value })}
+                  placeholder="Full patient name"
+                  className="w-full p-2.5 bg-background border border-border rounded-lg font-medium text-foreground focus:outline-none focus:border-primary"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block font-medium text-secondary mb-1">Case</label>
+                <input
+                  type="text"
+                  value={form.caseNo}
+                  onChange={(e) => setForm({ ...form, caseNo: e.target.value })}
+                  placeholder="PC-2026-001"
+                  className="w-full p-2.5 bg-background border border-border rounded-lg font-mono text-foreground tabular-nums focus:outline-none focus:border-primary"
+                />
+              </div>
+            </div>
+
             <div>
-              <label className="block font-medium text-secondary mb-1">Patient name *</label>
+              <label className="block font-medium text-secondary mb-1">Condition / Diagnosis</label>
               <input
                 type="text"
-                value={form.patName}
-                onChange={(e) => setForm({ ...form, patName: e.target.value })}
-                placeholder="Full patient name"
-                className="w-full p-2.5 bg-background border border-border rounded-lg font-medium text-foreground focus:outline-none focus:border-primary"
-                required
+                value={form.condition}
+                onChange={(e) => setForm({ ...form, condition: e.target.value })}
+                placeholder="e.g. Lumbar Spondylosis, Frozen Shoulder"
+                className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium text-secondary mb-1">Address</label>
+              <input
+                type="text"
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+                placeholder="Patient home address"
+                className="w-full p-2.5 bg-background border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
               />
             </div>
 
@@ -433,86 +541,26 @@ function CreateReceiptContent() {
 
         </div>
 
-        {/* Right: Live A5 Printable Paper Preview — Responsive Scroll Container */}
+        {/* Right: Live Landscape Printable Paper Preview */}
         <div className="lg:col-span-7 overflow-x-auto w-full flex justify-center bg-raised/60 p-3 sm:p-6 rounded-xl border border-border print:p-0 print:bg-white print:border-none print:shadow-none">
-
-          <div className="w-full max-w-[210mm] min-h-[148mm] bg-white p-6 sm:p-8 text-black shadow-sm rounded-sm font-sans flex flex-col justify-between border border-border print:shadow-none print:border-none print:w-full print:min-h-0 print:h-[265mm] print:max-h-[265mm] print:overflow-hidden print:p-6">
-
-            {/* Receipt Header */}
-            <div>
-              <div className="flex justify-between items-start border-b-2 border-black pb-4">
-                <div>
-                  <h2 className="text-xl font-bold uppercase tracking-tight text-neutral-900 font-serif">{form.docName || 'Dr. Shantanu Waidande (PT)'}</h2>
-                  <p className="text-xs font-medium text-neutral-700">{form.docQual || 'B.P.Th, Msc Sport Medicine (UK)'}</p>
-                  <p className="text-[10px] text-neutral-500 italic">Reg. No: {form.docReg || 'PT-XXXX'}</p>
-                </div>
-                <div className="text-right">
-                  <span className="text-lg font-bold tracking-widest text-neutral-900 uppercase">RECEIPT</span>
-                  <p className="text-xs font-mono font-medium mt-1 text-neutral-800">No: {form.billNo}</p>
-                  <p className="text-xs text-neutral-600 font-mono">Date: {formatDateDDMMYYYY(form.date)}</p>
-                </div>
-              </div>
-
-              {/* Patient Details Row */}
-              <div className="grid grid-cols-2 gap-4 my-4 py-2 bg-neutral-50 px-3 border border-neutral-200 text-xs">
-                <div>
-                  <p><span className="font-semibold text-neutral-600">Patient Name:</span> <span className="font-bold text-neutral-900 uppercase">{form.patName || 'Patient Name'}</span></p>
-                  <p><span className="font-semibold text-neutral-600">Mobile:</span> {form.mobile || '-'}</p>
-                </div>
-                <div className="text-right">
-                  <p><span className="font-semibold text-neutral-600">Age / Sex:</span> {form.age || '-'} / {form.sex}</p>
-                  <p><span className="font-semibold text-neutral-600">Mode:</span> <span className="font-medium">{form.mode}</span></p>
-                </div>
-              </div>
-
-              {/* Services Itemized Table */}
-              <table className="w-full text-xs border-collapse my-4">
-                <thead>
-                  <tr className="border-b-2 border-black text-neutral-800 font-bold uppercase text-[11px]">
-                    <th className="text-left py-1">Particulars / Treatment Service</th>
-                    <th className="text-right py-1 w-28">Amount (₹)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-200">
-                  {serviceItems.length === 0 ? (
-                    <tr>
-                      <td colSpan="2" className="py-4 text-center text-neutral-400 italic">No treatment services entered</td>
-                    </tr>
-                  ) : (
-                    serviceItems.map((srv, i) => (
-                      <tr key={i}>
-                        <td className="py-2 font-medium text-neutral-800">{srv.service || 'Physiotherapy Session'}</td>
-                        <td className="py-2 text-right font-mono font-semibold text-neutral-900">₹{srv.amount || '0'}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Receipt Footer */}
-            <div className="pt-4 border-t border-neutral-300 mt-auto">
-              <div className="flex justify-between items-end">
-                <div>
-                  <div className="border-2 border-black px-3 py-1 inline-block font-semibold text-sm font-mono">
-                    Total: ₹{totalAmountNum}
-                  </div>
-                  <p className="text-[11px] font-medium text-neutral-700 mt-1 italic">
-                    Amount in words: <span className="font-semibold text-neutral-900">{wordsAmount}</span>
-                  </p>
-                  <p className="text-[10px] text-neutral-500 mt-1">{form.customText}</p>
-                </div>
-
-                <div className="text-right">
-                  <div className="w-44 border-b border-black mb-1 h-12"></div>
-                  <p className="text-[10px] font-bold uppercase text-neutral-800">Authorized Signature</p>
-                  <p className="text-[9px] text-neutral-500">For {form.docName}</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
+          <PrintableReceipt
+            docName={form.docName}
+            docQual={form.docQual}
+            docReg={form.docReg}
+            billNo={form.billNo}
+            date={form.date}
+            patName={form.patName}
+            caseNo={form.caseNo}
+            condition={form.condition}
+            mobile={form.mobile}
+            address={form.address}
+            age={form.age}
+            sex={form.sex}
+            mode={form.mode}
+            services={serviceItems}
+            totalAmount={totalAmountNum}
+            customText={form.customText}
+          />
         </div>
 
       </div>
